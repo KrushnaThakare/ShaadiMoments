@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --ivory: #f8f5ef;
+  --champagne: #e8dcc8;
+  --gold: #b28b58;
+  --burgundy: #6b2637;
+  --emerald: #173d35;
+  --charcoal: #29231f;
+  --muted: #8a8177;
+  --white: #ffffff;
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-champagne: var(--champagne);
+  --color-gold: var(--gold);
+  --color-burgundy: var(--burgundy);
+  --color-emerald: var(--emerald);
+  --color-charcoal: var(--charcoal);
+  --color-muted: var(--muted);
+  --color-white: var(--white);
+  --font-display: var(--font-playfair);
+  --font-decorative: var(--font-cormorant);
+  --font-sans: var(--font-dm-sans);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .section-padding {
+    @apply px-4 py-16 md:px-8 md:py-24 lg:px-12;
+  }
+
+  .premium-card {
+    @apply rounded-2xl border border-champagne/80 bg-white/70 shadow-[0_8px_40px_-12px_rgba(41,35,31,0.12)] backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_16px_48px_-16px_rgba(107,38,55,0.18)];
+  }
+
+  .heading-display {
+    font-family: var(--font-playfair), Georgia, serif;
+    @apply font-semibold tracking-tight text-burgundy;
+  }
+
+  .heading-decorative {
+    font-family: var(--font-cormorant), Georgia, serif;
+    @apply italic text-gold;
+  }
+}

@@ -1,0 +1,431 @@
+// Shaadi Moments — relational core + JSON for template/editor configuration
+// See DATABASE.md for entity notes and migration policy.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+  DESIGNER
+}
+
+enum InvitationStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum Visibility {
+  PUBLIC
+  UNLISTED
+  PASSWORD_PROTECTED
+  PRIVATE
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum RsvpAttendance {
+  ATTENDING
+  NOT_ATTENDING
+  MAYBE
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  role          UserRole  @default(CUSTOMER)
+  suspendedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  profile       CustomerProfile?
+  invitations   Invitation[]
+  orders        Order[]
+  aiUsage       AiUsageRecord[]
+  conversations AiConversation[]
+  enquiries     CustomDesignEnquiry[]
+  auditLogs     AuditLog[]         @relation("AuditActor")
+  notifications Notification[]
+}
+
+model CustomerProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  fullName         String
+  phone            String?
+  country          String?
+  preferredLanguage String  @default("en")
+  profileImageUrl  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TemplateCategory {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  templates InvitationTemplate[]
+}
+
+model InvitationTemplate {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  shortDescription String
+  categoryId       String
+  previewImageUrl  String?
+  priceInPaise     Int      @default(0)
+  isPremium        Boolean  @default(false)
+  isPublished      Boolean  @default(true)
+  cultures         String[] @default([])
+  languages        String[] @default(["en"])
+  animationStyles  String[] @default([])
+  colorTags        String[] @default([])
+  isPhotoBased     Boolean  @default(true)
+  config           Json     // template engine defaults
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  category    TemplateCategory @relation(fields: [categoryId], references: [id])
+  invitations Invitation[]
+}
+
+model Invitation {
+  id              String           @id @default(cuid())
+  userId          String
+  templateId      String?
+  slug            String           @unique
+  title           String
+  status          InvitationStatus @default(DRAFT)
+  visibility      Visibility       @default(UNLISTED)
+  passwordHash    String?
+  weddingDate     DateTime?
+  timezone        String?
+  publishedAt     DateTime?
+  lastSavedAt     DateTime         @default(now())
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  // Structured invitation payload for template engine
+  couple          Json             @default("{}")
+  family          Json             @default("{}")
+  wedding         Json             @default("{}")
+  design          Json             @default("{}")
+  sections        Json             @default("[]")
+  opening         Json             @default("{}")
+  settings        Json             @default("{}")
+
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template        InvitationTemplate? @relation(fields: [templateId], references: [id])
+  events          InvitationEvent[]
+  media           InvitationMedia[]
+  languages       InvitationLanguage[]
+  guests          GuestListEntry[]
+  rsvpResponses   RsvpResponse[]
+}
+
+model InvitationEvent {
+  id          String    @id @default(cuid())
+  invitationId String
+  name        String
+  category    String?
+  eventDate   DateTime?
+  startTime   String?
+  endTime     String?
+  timezone    String?
+  venueName   String?
+  address     String?
+  mapsUrl     String?
+  description String?
+  dressCode   String?
+  coverImageUrl String?
+  icon        String?
+  sortOrder   Int       @default(0)
+  visible     Boolean   @default(true)
+  layout      Json      @default("{}")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  rsvpLinks  RsvpEventResponse[]
+}
+
+model InvitationMedia {
+  id           String   @id @default(cuid())
+  invitationId String
+  kind         String   // photo, video, audio, background
+  url          String
+  caption      String?
+  focalPoint   Json?
+  sortOrder    Int      @default(0)
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+}
+
+model InvitationLanguage {
+  id           String @id @default(cuid())
+  invitationId String
+  locale       String
+  isPrimary    Boolean @default(false)
+  content      Json    @default("{}")
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  @@unique([invitationId, locale])
+}
+
+model GuestListEntry {
+  id           String @id @default(cuid())
+  invitationId String
+  name         String
+  email        String?
+  phone        String?
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+}
+
+model RsvpResponse {
+  id               String         @id @default(cuid())
+  invitationId     String
+  guestName        String
+  email            String?
+  phone            String?
+  attendance       RsvpAttendance
+  attendeeCount    Int            @default(1)
+  mealPreference   String?
+  dietaryNotes     String?
+  personalMessage  String?
+  customAnswers    Json           @default("{}")
+  submitTokenHash  String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  events     RsvpEventResponse[]
+
+  @@index([invitationId])
+}
+
+model RsvpEventResponse {
+  id             String @id @default(cuid())
+  rsvpResponseId String
+  eventId        String
+  attending      Boolean @default(true)
+
+  rsvp   RsvpResponse    @relation(fields: [rsvpResponseId], references: [id], onDelete: Cascade)
+  event  InvitationEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([rsvpResponseId, eventId])
+}
+
+model PricingPlan {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  priceInPaise  Int
+  currency      String   @default("INR")
+  description   String?
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  features PlanFeature[]
+  orders   Order[]
+}
+
+model PlanFeature {
+  id          String @id @default(cuid())
+  planId      String
+  key         String
+  label       String
+  value       String?
+  enabled     Boolean @default(true)
+
+  plan PricingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, key])
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  userId           String
+  planId           String?
+  invitationId     String?
+  status           OrderStatus @default(PENDING)
+  amountInPaise    Int
+  currency         String      @default("INR")
+  razorpayOrderId  String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user     User         @relation(fields: [userId], references: [id])
+  plan     PricingPlan? @relation(fields: [planId], references: [id])
+  payments Payment[]
+  coupon   Coupon?      @relation(fields: [couponId], references: [id])
+  couponId String?
+}
+
+model Payment {
+  id                 String        @id @default(cuid())
+  orderId            String
+  status             PaymentStatus @default(CREATED)
+  razorpayPaymentId  String?
+  razorpaySignature  String?
+  failureReason      String?
+  capturedAt         DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Coupon {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  discountPercent Int?
+  discountPaise   Int?
+  maxRedemptions  Int?
+  redemptionCount Int       @default(0)
+  expiresAt       DateTime?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+
+  orders Order[]
+}
+
+model CustomDesignEnquiry {
+  id                 String        @id @default(cuid())
+  userId             String?
+  customerName       String
+  email              String
+  phone              String?
+  weddingDate        DateTime?
+  weddingLocation    String?
+  preferredStyle     String?
+  budgetInPaise      Int?
+  requirements       String?
+  referenceImageUrls String[]      @default([])
+  expectedDelivery   DateTime?
+  status             EnquiryStatus @default(NEW)
+  adminNotes         String?
+  quotedAmountPaise  Int?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  user User? @relation(fields: [userId], references: [id])
+}
+
+model AiConversation {
+  id           String   @id @default(cuid())
+  userId       String
+  invitationId String?
+  title        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AiMessage[]
+}
+
+model AiMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String   // user | assistant | system
+  content        String
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model AiUsageRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  feature   String
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model WebsiteContent {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  payload   Json
+  updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  channel   String
+  subject   String?
+  body      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+}
