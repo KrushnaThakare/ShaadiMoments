@@ -61,6 +61,15 @@ export interface InvitationMusic {
 export interface InvitationSettings {
   templateSlug?: string;
   rsvpEnabled?: boolean;
+  requireEmail?: boolean;
+  collectPhone?: boolean;
+  collectMealPreference?: boolean;
+  collectDietaryNotes?: boolean;
+  maxAttendeeCount?: number;
+  /** ISO date string — responses closed after end of this day (UTC). */
+  rsvpDeadline?: string;
+  rsvpIntro?: string;
+  rsvpConfirmationMessage?: string;
   visibility?: string;
   music?: InvitationMusic;
   shareWhatsappMessage?: string;

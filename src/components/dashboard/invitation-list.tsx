@@ -63,6 +63,12 @@ export function InvitationList({ invitations }: { invitations: InvitationListIte
               >
                 Edit
               </Link>
+              <Link
+                href={`/dashboard/rsvp?invitationId=${inv.id}`}
+                className="rounded-full border border-champagne px-4 py-2 text-xs font-medium"
+              >
+                RSVPs
+              </Link>
               {inv.status === "PUBLISHED" ? (
                 <Link
                   href={`/invite/${inv.slug}`}
