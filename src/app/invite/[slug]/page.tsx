@@ -2,6 +2,7 @@ import { InvitePasswordGate } from "@/components/invitation/invite-password-gate
 import { PublicInvitationView } from "@/components/invitation/public-invitation-view";
 import { canvasFromSections } from "@/lib/invitation/canvas-mapper";
 import { motionOrDefault } from "@/lib/motion/motion-mapper";
+import { storyOrDefault } from "@/lib/story/story-mapper";
 import { documentFromInvitation, eventToEditorItem } from "@/lib/invitation/db-mapper";
 import type { GalleryImage } from "@/lib/invitation/types";
 import { inviteAccessCookieName, verifyInviteAccess } from "@/lib/invite-access";
@@ -79,6 +80,14 @@ export default async function PublicInvitePage({ params }: PageProps) {
   const document = documentFromInvitation(invitation);
   const canvasLayout = canvasFromSections(invitation.sections, document.design);
   const motionTimeline = motionOrDefault(invitation.sections);
+  const coupleLabel =
+    document.couple.coupleDisplayName ?? `${document.couple.brideName} & ${document.couple.groomName}`;
+  const story = storyOrDefault(invitation.sections, {
+    openingText: document.opening.openingText,
+    coupleName: coupleLabel,
+    date: document.couple.weddingDateDisplay,
+    venue: document.couple.venueDisplay,
+  });
   const events = invitation.events.map(eventToEditorItem);
   const gallery: GalleryImage[] = invitation.media.map((m) => ({
     id: m.id,
@@ -91,6 +100,7 @@ export default async function PublicInvitePage({ params }: PageProps) {
       document={document}
       canvasLayout={canvasLayout}
       motionTimeline={motionTimeline}
+      story={story}
       events={events}
       gallery={gallery}
       slug={slug}

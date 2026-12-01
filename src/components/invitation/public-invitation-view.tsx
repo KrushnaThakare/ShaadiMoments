@@ -4,18 +4,21 @@ import { GoogleFontsLoader } from "@/components/invitation/google-fonts-loader";
 import { InvitationRenderer } from "@/components/invitation/invitation-renderer";
 import { MusicControls } from "@/components/invitation/music-controls";
 import { OpeningExperience } from "@/components/invitation/opening-experience";
+import { StoryJourney } from "@/components/invitation/story-journey";
 import { PublicRsvpForm } from "@/components/invitation/public-rsvp-form";
 import { CanvasStage } from "@/components/canvas/canvas-stage";
 import { MotionPreview } from "@/components/motion/motion-preview";
 import { defaultMotionTimeline, type InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import type { EditorEventItem, GalleryImage, InvitationDocument } from "@/lib/invitation/types";
+import type { InvitationStory } from "@/lib/story/story-types";
 import { useState } from "react";
 
 interface PublicInvitationViewProps {
   document: InvitationDocument;
   canvasLayout: InvitationCanvasLayout | null;
   motionTimeline?: InvitationMotionTimeline | null;
+  story?: InvitationStory | null;
   events: EditorEventItem[];
   gallery: GalleryImage[];
   slug: string;
@@ -25,15 +28,19 @@ export function PublicInvitationView({
   document,
   canvasLayout,
   motionTimeline,
+  story,
   events,
   gallery,
   slug,
 }: PublicInvitationViewProps) {
   const useCanvas = document.settings.layoutMode === "canvas" && canvasLayout && canvasLayout.blocks.length > 0;
+  const storyMode =
+    document.settings.journeyMode === "story" && story?.enabled === true && (story.scenes?.length ?? 0) > 0;
   const [showContent, setShowContent] = useState(
-    !document.opening.enabled || document.opening.style === "direct",
+    storyMode || !document.opening.enabled || document.opening.style === "direct",
   );
   const [openingDone, setOpeningDone] = useState(showContent);
+  const [journeyStarted, setJourneyStarted] = useState(!storyMode && showContent);
 
   const effect = document.opening.entranceEffect ?? "fade";
   const entranceClass =
@@ -61,16 +68,29 @@ export function PublicInvitationView({
   return (
     <div className="relative min-h-screen bg-charcoal/5 py-8">
       <GoogleFontsLoader families={fontFamilies} />
-      {!openingDone && document.opening.enabled && document.opening.style !== "direct" ? (
+      {!storyMode && !openingDone && document.opening.enabled && document.opening.style !== "direct" ? (
         <OpeningExperience
           doc={document}
           onComplete={() => {
             setOpeningDone(true);
             setShowContent(true);
+            setJourneyStarted(true);
           }}
         />
       ) : null}
-      {showContent ? (
+      {showContent && storyMode && story ? (
+        <StoryJourney
+          document={document}
+          story={story}
+          globalMotion={motion}
+          canvasLayout={canvasLayout}
+          events={events}
+          gallery={gallery}
+          slug={slug}
+          onJourneyStart={() => setJourneyStarted(true)}
+        />
+      ) : null}
+      {showContent && !storyMode ? (
         <div className={storyReels ? "mx-auto w-full max-w-md px-2" : undefined}>
           <MotionPreview timeline={motion} autoPlay frameAspect={storyReels}>
             <div className={entranceClass}>
@@ -105,7 +125,11 @@ export function PublicInvitationView({
           ) : null}
         </div>
       ) : null}
-      <MusicControls music={document.settings.music} active={showContent} />
+      <MusicControls
+        music={document.settings.music}
+        active={showContent}
+        journeyStarted={journeyStarted}
+      />
     </div>
   );
 }

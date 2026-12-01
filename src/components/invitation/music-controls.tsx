@@ -7,12 +7,17 @@ import { useEffect, useRef, useState } from "react";
 interface MusicControlsProps {
   music?: InvitationMusic;
   active?: boolean;
+  /** First tap / enter — triggers autoplay when `autoplayOnJourney` is on (default). */
+  journeyStarted?: boolean;
 }
 
-export function MusicControls({ music, active = true }: MusicControlsProps) {
+export function MusicControls({ music, active = true, journeyStarted = false }: MusicControlsProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const autoplay = music?.autoplayOnJourney !== false;
+  const loop = music?.loop !== false;
 
   useEffect(() => {
     const el = audioRef.current;
@@ -22,11 +27,27 @@ export function MusicControls({ music, active = true }: MusicControlsProps) {
     return () => el.removeEventListener("error", onErr);
   }, [music?.url]);
 
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.loop = loop;
+  }, [loop]);
+
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || !active || !music?.enabled || !music.url) return;
+    if (!autoplay || !journeyStarted || userPaused) return;
+    setError(null);
+    void el.play()
+      .then(() => setPlaying(true))
+      .catch(() => setError("Tap play to start music."));
+  }, [active, autoplay, journeyStarted, music?.enabled, music?.url, userPaused]);
+
   if (!music?.enabled || !music.url || !active) return null;
 
   return (
     <div className="fixed bottom-4 right-4 z-40 max-w-xs">
-      <audio ref={audioRef} src={music.url} preload="metadata" crossOrigin="anonymous" />
+      <audio ref={audioRef} src={music.url} preload="auto" loop={loop} crossOrigin="anonymous" />
       <button
         type="button"
         onClick={async () => {
@@ -36,10 +57,12 @@ export function MusicControls({ music, active = true }: MusicControlsProps) {
           if (playing) {
             el.pause();
             setPlaying(false);
+            setUserPaused(true);
           } else {
             try {
               await el.play();
               setPlaying(true);
+              setUserPaused(false);
             } catch {
               setPlaying(false);
               setError("Tap play to start music (browser policy).");

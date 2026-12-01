@@ -15,6 +15,7 @@ export function MotionAssetLivePreview({ asset }: { asset: MotionAssetEntry }) {
   }, [asset.id]);
 
   if (asset.format === "webm" && asset.src) {
+    const screen = asset.blendMode === "screen" || !/bg-amber|vignette|curtain/.test(asset.id);
     return (
       <video
         ref={videoRef}
@@ -22,7 +23,7 @@ export function MotionAssetLivePreview({ asset }: { asset: MotionAssetEntry }) {
         muted
         loop
         playsInline
-        className="h-full w-full rounded-md object-cover"
+        className={`h-full w-full rounded-md bg-transparent ${screen ? "object-contain mix-blend-screen" : "object-cover"}`}
       />
     );
   }

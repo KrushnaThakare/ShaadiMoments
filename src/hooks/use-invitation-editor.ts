@@ -3,6 +3,7 @@
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import { mergeEditorSections } from "@/lib/motion/motion-mapper";
 import type { InvitationMotionTimeline } from "@/lib/motion/motion-types";
+import type { InvitationStory } from "@/lib/story/story-types";
 import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
 import { payloadFromDocument } from "@/lib/invitation/db-mapper";
 import type { Visibility } from "@prisma/client";
@@ -19,6 +20,7 @@ interface UseInvitationEditorOptions {
   initialEvents: EditorEventItem[];
   initialCanvas: InvitationCanvasLayout;
   initialMotion: InvitationMotionTimeline;
+  initialStory: InvitationStory;
   initialStatus: string;
 }
 
@@ -31,6 +33,7 @@ export function useInvitationEditor({
   initialEvents,
   initialCanvas,
   initialMotion,
+  initialStory,
   initialStatus,
 }: UseInvitationEditorOptions) {
   const [title, setTitle] = useState(initialTitle);
@@ -40,6 +43,7 @@ export function useInvitationEditor({
   const [events, setEvents] = useState<EditorEventItem[]>(initialEvents);
   const [canvasLayout, setCanvasLayout] = useState<InvitationCanvasLayout>(initialCanvas);
   const [motionTimeline, setMotionTimeline] = useState<InvitationMotionTimeline>(initialMotion);
+  const [story, setStory] = useState<InvitationStory>(initialStory);
   const [status, setStatus] = useState(initialStatus);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [dirty, setDirty] = useState(false);
@@ -58,9 +62,10 @@ export function useInvitationEditor({
         layoutMode: document.settings.layoutMode,
         canvas: canvasLayout,
         motion: motionTimeline,
+        story,
       }),
     };
-  }, [canvasLayout, document, motionTimeline, title]);
+  }, [canvasLayout, document, motionTimeline, story, title]);
 
   const saveNow = useCallback(async () => {
     setSaveStatus("saving");
@@ -206,6 +211,8 @@ export function useInvitationEditor({
     setCanvasLayout,
     motionTimeline,
     setMotionTimeline,
+    story,
+    setStory,
     status,
     saveStatus,
     dirty,

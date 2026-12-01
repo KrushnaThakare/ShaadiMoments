@@ -34,7 +34,15 @@ export function MotionWebmLayer({
   const inTime = timeMs >= layer.startMs && timeMs <= layer.endMs;
   const showOnStage = !layer.hidden && (editing || inTime);
   const showVisual = showOnStage && (editing || inTime);
-  const isFullBleed = Boolean(asset?.id && /vignette|film-grain|bg-amber|curtain/.test(asset.id));
+  const isFullBleed = Boolean(
+    asset?.id && /vignette|film-grain|bg-amber|curtain-reveal|transition-flash/.test(asset.id),
+  );
+  const blendScreen = Boolean(
+    asset?.blendMode === "screen" ||
+      (asset?.id &&
+        !isFullBleed &&
+        /bokeh|glitter|romantic|rose|butterfly|celebration|flare|leak|streak|transition-light/.test(asset.id)),
+  );
 
   useEffect(() => {
     const el = shellRef.current;
@@ -112,22 +120,30 @@ export function MotionWebmLayer({
       className={`absolute touch-none ${isFullBleed ? "inset-0 !h-full !w-full" : ""} ${
         editing && !isFullBleed ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"
       } ${selected && editing ? "ring-2 ring-burgundy ring-offset-1" : ""}`}
-      style={
-        isFullBleed
+      onPointerDown={editing ? onPointerDown : undefined}
+      aria-hidden
+      style={{
+        ...(isFullBleed
           ? { zIndex: layer.zIndex }
           : {
               left: `${layer.x}%`,
               top: `${layer.y}%`,
-              width: "100%",
-              height: "100%",
+              width: "88%",
+              height: "88%",
               transform: "translate(-50%, -50%)",
               zIndex: layer.zIndex,
-            }
-      }
-      onPointerDown={editing ? onPointerDown : undefined}
-      aria-hidden
+            }),
+        mixBlendMode: blendScreen ? "screen" : "normal",
+      }}
     >
-      <video ref={videoRef} src={asset.src} muted playsInline preload="auto" className="h-full w-full object-cover" />
+      <video
+        ref={videoRef}
+        src={asset.src}
+        muted
+        playsInline
+        preload="auto"
+        className={`h-full w-full bg-transparent ${isFullBleed ? "object-cover" : "object-contain"}`}
+      />
     </div>
   );
 }

@@ -60,6 +60,9 @@ export interface InvitationMusic {
   enabled?: boolean;
   url?: string;
   title?: string;
+  /** Start on first journey tap (story / opening); loops for whole visit. */
+  autoplayOnJourney?: boolean;
+  loop?: boolean;
 }
 
 export type InvitationLayoutMode = "template" | "canvas";
@@ -72,6 +75,8 @@ export interface InvitationSettings {
   layoutMode?: InvitationLayoutMode;
   /** When `motion`, overlay timeline layers play on the invite preview. */
   playbackMode?: InvitationPlaybackMode;
+  /** `story` = page-by-page journey; `scroll` = single-page invite (default). */
+  journeyMode?: "scroll" | "story";
   showCountdown?: boolean;
   rsvpEnabled?: boolean;
   requireEmail?: boolean;
