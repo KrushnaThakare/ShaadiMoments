@@ -1,4 +1,5 @@
 import {
+  cloudinaryConfigStatus,
   isCloudinaryConfigured,
   uploadAudioToCloudinary,
   uploadImageToCloudinary,
@@ -11,13 +12,14 @@ const UPLOAD_ROOT = path.join(process.cwd(), "public", "invites");
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const ALLOWED_AUDIO_TYPES = new Set(["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/ogg", "audio/webm", "audio/mp4"]);
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
 
 export type SavedInvitationImage = {
   url: string;
   relativePath?: string;
   metadata?: Record<string, unknown>;
+  storageWarning?: string;
 };
 
 export function validateImageFile(file: File): string | null {
@@ -26,7 +28,7 @@ export function validateImageFile(file: File): string | null {
     return "Only JPEG, PNG, WebP, or GIF images are allowed.";
   }
   if (file.size > MAX_IMAGE_BYTES) {
-    return "Image must be 5MB or smaller.";
+    return "Image must be 10MB or smaller.";
   }
   return null;
 }
@@ -50,14 +52,32 @@ function guessMimeFromName(name: string): string {
   if (ext === "wav") return "audio/wav";
   if (ext === "ogg") return "audio/ogg";
   if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "png") return "image/png";
+  if (ext === "webp") return "image/webp";
+  if (ext === "gif") return "image/gif";
   return "";
 }
 
-function preferCloudinary(): boolean {
+function storageProvider(): "cloudinary" | "local" {
   const provider = process.env.STORAGE_PROVIDER?.trim().toLowerCase();
-  if (provider === "local") return false;
-  if (provider === "cloudinary") return isCloudinaryConfigured();
-  return isCloudinaryConfigured();
+  if (provider === "local") return "local";
+  if (provider === "cloudinary" && isCloudinaryConfigured()) return "cloudinary";
+  if (isCloudinaryConfigured()) return "cloudinary";
+  return "local";
+}
+
+function requireCloudinaryOnly(): boolean {
+  return process.env.STORAGE_REQUIRE_CLOUDINARY === "true";
+}
+
+async function tryCloudinary(
+  invitationId: string,
+  file: File,
+  buffer: Buffer,
+  kind: "image" | "audio",
+): Promise<CloudinaryUploadResult> {
+  if (kind === "audio") return uploadAudioToCloudinary(invitationId, file, buffer);
+  return uploadImageToCloudinary(invitationId, file, buffer);
 }
 
 export async function saveInvitationImage(
@@ -68,21 +88,38 @@ export async function saveInvitationImage(
   if (err) throw new Error(err);
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  const provider = storageProvider();
 
-  if (preferCloudinary()) {
-    let uploaded: CloudinaryUploadResult;
+  if (provider === "cloudinary") {
     try {
-      uploaded = await uploadImageToCloudinary(invitationId, file, buffer);
+      const uploaded = await tryCloudinary(invitationId, file, buffer, "image");
+      return {
+        url: uploaded.url,
+        metadata: { provider: "cloudinary", publicId: uploaded.publicId },
+      };
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Cloudinary upload failed";
-      throw new Error(message);
+      if (requireCloudinaryOnly()) {
+        throw error instanceof Error ? error : new Error("Cloudinary upload failed");
+      }
+      const local = await saveInvitationImageLocal(invitationId, file, buffer);
+      const status = cloudinaryConfigStatus();
+      return {
+        ...local,
+        storageWarning: `Cloudinary failed (${error instanceof Error ? error.message : "unknown"}). Saved locally. ${
+          status.reason ?? "Check CLOUDINARY_URL on the server."
+        }`,
+      };
     }
-    return {
-      url: uploaded.url,
-      metadata: { provider: "cloudinary", publicId: uploaded.publicId },
-    };
   }
 
+  return saveInvitationImageLocal(invitationId, file, buffer);
+}
+
+async function saveInvitationImageLocal(
+  invitationId: string,
+  file: File,
+  buffer: Buffer,
+): Promise<SavedInvitationImage> {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
   const safeExt = ["jpeg", "jpg", "png", "webp", "gif"].includes(ext) ? ext : "jpg";
   const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
@@ -110,15 +147,38 @@ export async function saveInvitationAudio(
   if (err) throw new Error(err);
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  const provider = storageProvider();
 
-  if (preferCloudinary()) {
-    const uploaded = await uploadAudioToCloudinary(invitationId, file, buffer);
-    return {
-      url: uploaded.url,
-      metadata: { provider: "cloudinary", publicId: uploaded.publicId, resourceType: "video" },
-    };
+  if (provider === "cloudinary") {
+    try {
+      const uploaded = await tryCloudinary(invitationId, file, buffer, "audio");
+      return {
+        url: uploaded.url,
+        metadata: { provider: "cloudinary", publicId: uploaded.publicId, resourceType: "video" },
+      };
+    } catch (error) {
+      if (requireCloudinaryOnly()) {
+        throw error instanceof Error ? error : new Error("Cloudinary upload failed");
+      }
+      const local = await saveInvitationAudioLocal(invitationId, file, buffer);
+      const status = cloudinaryConfigStatus();
+      return {
+        ...local,
+        storageWarning: `Cloudinary failed (${error instanceof Error ? error.message : "unknown"}). Saved locally. ${
+          status.reason ?? "Check CLOUDINARY_URL on the server."
+        }`,
+      };
+    }
   }
 
+  return saveInvitationAudioLocal(invitationId, file, buffer);
+}
+
+async function saveInvitationAudioLocal(
+  invitationId: string,
+  file: File,
+  buffer: Buffer,
+): Promise<SavedInvitationAudio> {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "mp3";
   const safeExt = ["mp3", "wav", "ogg", "m4a", "webm"].includes(ext) ? ext : "mp3";
   const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "categories": [
+    { "id": "wedding-elements", "label": "Wedding Elements", "assets": [] },
+    { "id": "hearts-romantic", "label": "Hearts & Romantic", "assets": [] },
+    { "id": "sparkles", "label": "Sparkles & Magical", "assets": [] },
+    { "id": "golden-particles", "label": "Golden Particles", "assets": [] },
+    { "id": "rose-petals", "label": "Rose Petals & Flowers", "assets": [] },
+    { "id": "butterflies", "label": "Butterflies", "assets": [] },
+    { "id": "cinematic-light", "label": "Cinematic Light", "assets": [] },
+    { "id": "curtains-reveals", "label": "Curtains & Reveals", "assets": [] },
+    { "id": "frames-borders", "label": "Frames & Borders", "assets": [] },
+    { "id": "fireworks", "label": "Celebration & Fireworks", "assets": [] },
+    { "id": "typography-motion", "label": "Typography Animations", "assets": [] },
+    { "id": "transitions", "label": "Premium Transitions", "assets": [] },
+    { "id": "animated-backgrounds", "label": "Animated Backgrounds", "assets": [] }
+  ],
+  "note": "Assets are added with metadata and files under public/assets/. Empty categories mean import_required — the UI must not show fake previews."
+}
