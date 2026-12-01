@@ -28,6 +28,17 @@ npm run build
 | PATCH profile | Settings saved |
 | Another user's invitation ID | 404 on DELETE/GET |
 
+## Phase 4 (manual)
+
+| Test | Expected |
+|------|----------|
+| Upload gallery image | `public/invites/...` URL; visible on live invite |
+| Opening animation | Envelope/cinematic; skip works |
+| Share API | QR + public URL + WhatsApp |
+| Password invite | Gate + cookie; RSVP blocked until unlock |
+| Public RSVP | Row in `RsvpResponse`; duplicate email 409 |
+| Visibility UNLISTED | Page loads; `robots` noindex |
+
 ## Master prompt journey (TESTS 1–20)
 
-Further tests in later phases (editor persistence, RSVP, payments, AI).
+Further tests in later phases (RSVP dashboard, payments, AI).

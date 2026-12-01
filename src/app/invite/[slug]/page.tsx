@@ -1,9 +1,13 @@
-import { InvitationRenderer } from "@/components/invitation/invitation-renderer";
+import { InvitePasswordGate } from "@/components/invitation/invite-password-gate";
+import { PublicInvitationView } from "@/components/invitation/public-invitation-view";
 import { documentFromInvitation, eventToEditorItem } from "@/lib/invitation/db-mapper";
+import type { GalleryImage } from "@/lib/invitation/types";
+import { inviteAccessCookieName, verifyInviteAccess } from "@/lib/invite-access";
 import { getSiteUrl } from "@/lib/site-url";
 import { prisma } from "@/lib/prisma";
-import { InvitationStatus } from "@prisma/client";
+import { InvitationStatus, Visibility } from "@prisma/client";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 interface PageProps {
@@ -25,11 +29,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const doc = documentFromInvitation(invitation);
   const title = doc.couple.coupleDisplayName ?? `${doc.couple.brideName} & ${doc.couple.groomName}`;
+  const indexable = invitation.visibility === Visibility.PUBLIC;
 
   return {
     title,
     description: doc.couple.welcomeMessage,
-    robots: { index: true, follow: true },
+    robots: { index: indexable, follow: indexable },
     openGraph: {
       title,
       description: doc.couple.welcomeMessage,
@@ -43,19 +48,41 @@ export default async function PublicInvitePage({ params }: PageProps) {
 
   const invitation = await prisma.invitation.findUnique({
     where: { slug },
-    include: { events: { orderBy: { sortOrder: "asc" }, where: { visible: true } } },
+    include: {
+      events: { orderBy: { sortOrder: "asc" }, where: { visible: true } },
+      media: { where: { kind: "photo" }, orderBy: { sortOrder: "asc" } },
+    },
   });
 
   if (!invitation || invitation.status !== InvitationStatus.PUBLISHED) {
     notFound();
   }
 
+  if (invitation.visibility === Visibility.PRIVATE) {
+    notFound();
+  }
+
+  if (invitation.visibility === Visibility.PASSWORD_PROTECTED) {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(inviteAccessCookieName(slug))?.value;
+    if (!verifyInviteAccess(slug, token)) {
+      return (
+        <div className="min-h-screen bg-charcoal/5 py-8">
+          <InvitePasswordGate slug={slug} />
+        </div>
+      );
+    }
+  }
+
   const document = documentFromInvitation(invitation);
   const events = invitation.events.map(eventToEditorItem);
+  const gallery: GalleryImage[] = invitation.media.map((m) => ({
+    id: m.id,
+    url: m.url,
+    caption: m.caption,
+  }));
 
   return (
-    <div className="min-h-screen bg-charcoal/5 py-8">
-      <InvitationRenderer document={document} events={events} />
-    </div>
+    <PublicInvitationView document={document} events={events} gallery={gallery} slug={slug} />
   );
 }

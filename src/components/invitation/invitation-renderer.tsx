@@ -1,15 +1,20 @@
-import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
+import type { EditorEventItem, GalleryImage, InvitationDocument } from "@/lib/invitation/types";
+import Image from "next/image";
 
 interface InvitationRendererProps {
   document: InvitationDocument;
   events?: EditorEventItem[];
+  gallery?: GalleryImage[];
   showRsvp?: boolean;
+  hideOpeningBanner?: boolean;
 }
 
 export function InvitationRenderer({
   document: doc,
   events = [],
+  gallery = [],
   showRsvp = true,
+  hideOpeningBanner = false,
 }: InvitationRendererProps) {
   const { couple, design, family, opening } = doc;
   const visibleEvents = events.filter((e) => e.visible);
@@ -27,7 +32,7 @@ export function InvitationRenderer({
         borderColor: design.borderColor ?? design.accentColor,
       }}
     >
-      {opening.enabled && opening.style !== "direct" ? (
+      {!hideOpeningBanner && opening.enabled && opening.style !== "direct" ? (
         <p
           className="mb-6 text-center text-xs tracking-[0.25em] uppercase"
           style={{ color: design.accentColor }}
@@ -65,6 +70,34 @@ export function InvitationRenderer({
         <p className="mx-auto mt-8 max-w-md text-center text-sm italic opacity-85">
           {family.familyIntroduction}
         </p>
+      ) : null}
+
+      {gallery.length > 0 ? (
+        <div className="mx-auto mt-10 max-w-lg">
+          <p
+            className="mb-4 text-center text-xs font-semibold tracking-wide uppercase"
+            style={{ color: design.headingColor }}
+          >
+            Gallery
+          </p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {gallery.map((item) => (
+              <figure key={item.id} className="overflow-hidden rounded-lg">
+                <Image
+                  src={item.url}
+                  alt={item.caption ?? "Wedding photo"}
+                  width={240}
+                  height={240}
+                  className="aspect-square h-auto w-full object-cover"
+                  unoptimized={item.url.startsWith("/invites/")}
+                />
+                {item.caption ? (
+                  <figcaption className="mt-1 text-center text-xs opacity-80">{item.caption}</figcaption>
+                ) : null}
+              </figure>
+            ))}
+          </div>
+        </div>
       ) : null}
 
       {visibleEvents.length > 0 ? (
