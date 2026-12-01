@@ -10,6 +10,8 @@ interface InvitationRendererProps {
   gallery?: GalleryImage[];
   showRsvp?: boolean;
   hideOpeningBanner?: boolean;
+  /** When false, only supplemental sections (events, gallery, countdown, family). */
+  showHero?: boolean;
 }
 
 export function InvitationRenderer({
@@ -18,6 +20,7 @@ export function InvitationRenderer({
   gallery = [],
   showRsvp = true,
   hideOpeningBanner = false,
+  showHero = true,
 }: InvitationRendererProps) {
   const { couple, design, family, opening, wedding } = doc;
   const visibleEvents = events.filter((e) => e.visible);
@@ -44,7 +47,7 @@ export function InvitationRenderer({
         borderColor: design.borderColor ?? design.accentColor,
       }}
     >
-      {!hideOpeningBanner && opening.enabled && opening.style !== "direct" ? (
+      {showHero && !hideOpeningBanner && opening.enabled && opening.style !== "direct" ? (
         <p
           className="mb-6 text-center text-xs tracking-[0.25em] uppercase"
           style={{ color: design.accentColor }}
@@ -53,28 +56,32 @@ export function InvitationRenderer({
         </p>
       ) : null}
 
-      <p
-        className="text-center text-sm tracking-[0.15em] uppercase"
-        style={{ color: design.accentColor, fontFamily: bodyFont }}
-      >
-        {couple.welcomeMessage}
-      </p>
+      {showHero ? (
+        <>
+          <p
+            className="text-center text-sm tracking-[0.15em] uppercase"
+            style={{ color: design.accentColor, fontFamily: bodyFont }}
+          >
+            {couple.welcomeMessage}
+          </p>
 
-      <h1
-        className="mt-8 text-center text-4xl font-semibold"
-        style={{ color: design.headingColor, fontFamily: headingFont }}
-      >
-        {displayName}
-      </h1>
+          <h1
+            className="mt-8 text-center text-4xl font-semibold"
+            style={{ color: design.headingColor, fontFamily: headingFont }}
+          >
+            {displayName}
+          </h1>
 
-      {couple.loveStory ? (
-        <p className="mx-auto mt-6 max-w-lg text-center text-sm leading-relaxed opacity-90">
-          {couple.loveStory}
-        </p>
+          {couple.loveStory ? (
+            <p className="mx-auto mt-6 max-w-lg text-center text-sm leading-relaxed opacity-90">
+              {couple.loveStory}
+            </p>
+          ) : null}
+
+          <p className="mt-8 text-center text-sm tracking-widest uppercase">{couple.weddingDateDisplay}</p>
+          <p className="mt-2 text-center text-sm opacity-80">{couple.venueDisplay}</p>
+        </>
       ) : null}
-
-      <p className="mt-8 text-center text-sm tracking-widest uppercase">{couple.weddingDateDisplay}</p>
-      <p className="mt-2 text-center text-sm opacity-80">{couple.venueDisplay}</p>
 
       {doc.settings.showCountdown !== false && wedding.weddingDateIso ? (
         <WeddingCountdown

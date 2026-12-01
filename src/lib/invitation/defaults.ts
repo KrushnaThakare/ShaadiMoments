@@ -34,6 +34,7 @@ export const defaultInvitationDocument: InvitationDocument = {
   settings: {
     rsvpEnabled: true,
     showCountdown: true,
+    layoutMode: "template",
     templateSlug: "maharani-gold",
   },
 };

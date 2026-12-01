@@ -1,5 +1,6 @@
 import { InvitePasswordGate } from "@/components/invitation/invite-password-gate";
 import { PublicInvitationView } from "@/components/invitation/public-invitation-view";
+import { canvasFromSections } from "@/lib/invitation/canvas-mapper";
 import { documentFromInvitation, eventToEditorItem } from "@/lib/invitation/db-mapper";
 import type { GalleryImage } from "@/lib/invitation/types";
 import { inviteAccessCookieName, verifyInviteAccess } from "@/lib/invite-access";
@@ -75,6 +76,7 @@ export default async function PublicInvitePage({ params }: PageProps) {
   }
 
   const document = documentFromInvitation(invitation);
+  const canvasLayout = canvasFromSections(invitation.sections, document.design);
   const events = invitation.events.map(eventToEditorItem);
   const gallery: GalleryImage[] = invitation.media.map((m) => ({
     id: m.id,
@@ -83,6 +85,12 @@ export default async function PublicInvitePage({ params }: PageProps) {
   }));
 
   return (
-    <PublicInvitationView document={document} events={events} gallery={gallery} slug={slug} />
+    <PublicInvitationView
+      document={document}
+      canvasLayout={canvasLayout}
+      events={events}
+      gallery={gallery}
+      slug={slug}
+    />
   );
 }
