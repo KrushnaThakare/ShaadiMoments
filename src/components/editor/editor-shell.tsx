@@ -325,7 +325,10 @@ export function EditorShell({
                   type="radio"
                   name="journeyMode"
                   checked={doc.settings.journeyMode !== "story"}
-                  onChange={() => patchSettings({ journeyMode: "scroll" })}
+                  onChange={() => {
+                    patchSettings({ journeyMode: "scroll" });
+                    setStory({ ...story, enabled: false });
+                  }}
                 />
                 Single scroll (classic)
               </label>
@@ -336,6 +339,7 @@ export function EditorShell({
                   checked={doc.settings.journeyMode === "story"}
                   onChange={() => {
                     patchSettings({ journeyMode: "story" });
+                    setStory({ ...story, enabled: true });
                     setActivePanel("Story");
                   }}
                 />
