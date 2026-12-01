@@ -39,6 +39,16 @@ npm run build
 | Public RSVP | Row in `RsvpResponse`; duplicate email 409 |
 | Visibility UNLISTED | Page loads; `robots` noindex |
 
+## Phase 5 (manual)
+
+| Test | Expected |
+|------|----------|
+| RSVP dashboard | Stats match submissions; filter works |
+| Export RSVP CSV | Valid columns and rows |
+| Guest list CRUD | Add/remove guest; export CSV |
+| RSVP settings | Require email, deadline, max guests enforced |
+| Delete RSVP | Row removed; stats update |
+
 ## Master prompt journey (TESTS 1–20)
 
 Further tests in later phases (RSVP dashboard, payments, AI).

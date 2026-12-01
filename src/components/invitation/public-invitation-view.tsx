@@ -38,7 +38,9 @@ export function PublicInvitationView({
             showRsvp={false}
             hideOpeningBanner
           />
-          {document.settings.rsvpEnabled !== false ? <PublicRsvpForm slug={slug} /> : null}
+          {document.settings.rsvpEnabled !== false ? (
+            <PublicRsvpForm slug={slug} settings={document.settings} />
+          ) : null}
         </>
       ) : null}
       <MusicControls music={document.settings.music} />

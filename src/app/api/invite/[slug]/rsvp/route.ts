@@ -1,4 +1,5 @@
 import { inviteAccessCookieName, verifyInviteAccess } from "@/lib/invite-access";
+import { isRsvpOpen, rsvpSettingsFromInvitationSettings } from "@/lib/rsvp-settings";
 import { prisma } from "@/lib/prisma";
 import { InvitationStatus, RsvpAttendance, Visibility } from "@prisma/client";
 import { cookies } from "next/headers";
@@ -40,9 +41,9 @@ export async function POST(request: Request, { params }: RouteParams) {
     }
   }
 
-  const settings = invitation.settings as { rsvpEnabled?: boolean };
-  if (settings.rsvpEnabled === false) {
-    return NextResponse.json({ error: "RSVP is disabled" }, { status: 403 });
+  const rsvpSettings = rsvpSettingsFromInvitationSettings(invitation.settings);
+  if (!isRsvpOpen(rsvpSettings)) {
+    return NextResponse.json({ error: "RSVP is closed for this invitation." }, { status: 403 });
   }
 
   const json = await request.json().catch(() => null);
@@ -53,6 +54,19 @@ export async function POST(request: Request, { params }: RouteParams) {
 
   const data = parsed.data;
   const email = data.email?.trim() || null;
+
+  if (rsvpSettings.requireEmail && !email) {
+    return NextResponse.json({ error: "Email is required." }, { status: 400 });
+  }
+
+  const maxAttendees = rsvpSettings.maxAttendeeCount ?? 20;
+  const count = data.attendeeCount ?? 1;
+  if (count > maxAttendees) {
+    return NextResponse.json(
+      { error: `You may RSVP for at most ${maxAttendees} guests.` },
+      { status: 400 },
+    );
+  }
 
   if (email) {
     const dup = await prisma.rsvpResponse.findFirst({
@@ -77,5 +91,9 @@ export async function POST(request: Request, { params }: RouteParams) {
     },
   });
 
-  return NextResponse.json({ ok: true, message: "Thank you! Your response has been recorded." });
+  const confirmation =
+    rsvpSettings.rsvpConfirmationMessage?.trim() ||
+    "Thank you! Your response has been recorded.";
+
+  return NextResponse.json({ ok: true, message: confirmation });
 }

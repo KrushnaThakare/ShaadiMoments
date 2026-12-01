@@ -370,14 +370,85 @@ export function EditorShell({
           ) : null}
 
           {activePanel === "RSVP" ? (
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={doc.settings.rsvpEnabled !== false}
-                onChange={(e) => patchSettings({ rsvpEnabled: e.target.checked })}
+            <PanelFields>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.settings.rsvpEnabled !== false}
+                  onChange={(e) => patchSettings({ rsvpEnabled: e.target.checked })}
+                />
+                Enable RSVP on live invitation
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.settings.requireEmail === true}
+                  onChange={(e) => patchSettings({ requireEmail: e.target.checked })}
+                />
+                Require email
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.settings.collectPhone === true}
+                  onChange={(e) => patchSettings({ collectPhone: e.target.checked })}
+                />
+                Collect phone number
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.settings.collectMealPreference === true}
+                  onChange={(e) => patchSettings({ collectMealPreference: e.target.checked })}
+                />
+                Collect meal preference
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.settings.collectDietaryNotes === true}
+                  onChange={(e) => patchSettings({ collectDietaryNotes: e.target.checked })}
+                />
+                Collect dietary notes
+              </label>
+              <EditorField
+                label="Max guests per RSVP"
+                value={String(doc.settings.maxAttendeeCount ?? 10)}
+                onChange={(v) => {
+                  const n = parseInt(v, 10);
+                  patchSettings({ maxAttendeeCount: Number.isNaN(n) ? 10 : Math.min(50, Math.max(1, n)) });
+                }}
               />
-              Show RSVP button on invitation
-            </label>
+              <label className="block text-xs font-medium text-muted">RSVP deadline</label>
+              <input
+                type="date"
+                value={doc.settings.rsvpDeadline?.slice(0, 10) ?? ""}
+                onChange={(e) =>
+                  patchSettings({
+                    rsvpDeadline: e.target.value ? `${e.target.value}T23:59:59.000Z` : undefined,
+                  })
+                }
+                className="w-full rounded-lg border border-champagne px-3 py-2 text-sm"
+              />
+              <EditorField
+                label="Intro text above form"
+                value={doc.settings.rsvpIntro ?? ""}
+                onChange={(v) => patchSettings({ rsvpIntro: v })}
+                multiline
+              />
+              <EditorField
+                label="Confirmation message"
+                value={doc.settings.rsvpConfirmationMessage ?? ""}
+                onChange={(v) => patchSettings({ rsvpConfirmationMessage: v })}
+                multiline
+              />
+              <Link
+                href={`/dashboard/rsvp?invitationId=${invitationId}`}
+                className="text-xs text-burgundy underline"
+              >
+                View RSVP responses →
+              </Link>
+            </PanelFields>
           ) : null}
         </aside>
       </div>
