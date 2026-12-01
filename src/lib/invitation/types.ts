@@ -4,20 +4,84 @@ export interface InvitationDesignTokens {
   bodyColor: string;
   accentColor: string;
   buttonColor: string;
+  borderColor?: string;
   headingFont: string;
   bodyFont: string;
+  decorativeFont?: string;
 }
 
 export interface InvitationCouple {
   brideName: string;
   groomName: string;
+  brideNickname?: string;
+  groomNickname?: string;
+  coupleDisplayName?: string;
+  welcomeMessage: string;
   weddingDateDisplay: string;
   venueDisplay: string;
-  welcomeMessage: string;
+  loveStory?: string;
+  howWeMet?: string;
+  hashtag?: string;
+  personalMessage?: string;
+}
+
+export interface InvitationFamily {
+  brideFather?: string;
+  brideMother?: string;
+  groomFather?: string;
+  groomMother?: string;
+  familyIntroduction?: string;
+  hostNames?: string;
+  showFamily?: boolean;
+}
+
+export interface InvitationWedding {
+  weddingTime?: string;
+  timezone?: string;
+  location?: string;
+  venueName?: string;
+  dressCode?: string;
+  specialInstructions?: string;
+}
+
+export interface InvitationOpening {
+  enabled: boolean;
+  style: "envelope" | "cinematic" | "direct";
+  durationMs?: number;
+  openingText?: string;
+  allowSkip?: boolean;
+}
+
+export interface InvitationSettings {
+  templateSlug?: string;
+  rsvpEnabled?: boolean;
+  visibility?: string;
 }
 
 export interface InvitationDocument {
   templateSlug: string;
   couple: InvitationCouple;
+  family: InvitationFamily;
+  wedding: InvitationWedding;
   design: InvitationDesignTokens;
+  opening: InvitationOpening;
+  settings: InvitationSettings;
+}
+
+export interface EditorEventItem {
+  id: string;
+  name: string;
+  category: string | null;
+  eventDate: string | null;
+  startTime: string | null;
+  venueName: string | null;
+  address: string | null;
+  visible: boolean;
+  sortOrder: number;
+}
+
+export interface InvitationEditorState {
+  title: string;
+  document: InvitationDocument;
+  events: EditorEventItem[];
 }

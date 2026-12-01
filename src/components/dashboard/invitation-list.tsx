@@ -63,13 +63,19 @@ export function InvitationList({ invitations }: { invitations: InvitationListIte
               >
                 Edit
               </Link>
-              <Link
-                href={`/invite/${inv.slug}`}
-                className="rounded-full border border-champagne px-4 py-2 text-xs font-medium"
-                target="_blank"
-              >
-                Preview
-              </Link>
+              {inv.status === "PUBLISHED" ? (
+                <Link
+                  href={`/invite/${inv.slug}`}
+                  className="rounded-full border border-champagne px-4 py-2 text-xs font-medium"
+                  target="_blank"
+                >
+                  View live
+                </Link>
+              ) : (
+                <span className="rounded-full border border-dashed border-champagne px-4 py-2 text-xs text-muted">
+                  Publish to share
+                </span>
+              )}
               <button
                 type="button"
                 disabled={deletingId === inv.id}

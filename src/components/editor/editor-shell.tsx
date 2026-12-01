@@ -1,50 +1,149 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { EventsPanel } from "@/components/editor/events-panel";
+import { EditorField } from "@/components/editor/editor-field";
 import { InvitationRenderer } from "@/components/invitation/invitation-renderer";
-import { defaultInvitationDocument } from "@/lib/invitation/defaults";
-import type { InvitationDocument } from "@/lib/invitation/types";
+import { Button } from "@/components/ui/button";
+import { useInvitationEditor } from "@/hooks/use-invitation-editor";
+import { DESIGN_PALETTES } from "@/lib/invitation/palettes";
+import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const panels = [
   "Couple",
   "Family",
   "Events",
   "Design",
-  "Sections",
   "Opening",
   "RSVP",
 ] as const;
 
+type Panel = (typeof panels)[number];
+
 interface EditorShellProps {
-  mode: "create" | "edit";
+  invitationId: string;
+  slug: string;
+  initialTitle: string;
+  initialDocument: InvitationDocument;
+  initialEvents: EditorEventItem[];
+  initialStatus: string;
 }
 
-export function EditorShell({ mode }: EditorShellProps) {
-  const [doc, setDoc] = useState<InvitationDocument>(defaultInvitationDocument);
-  const [activePanel, setActivePanel] = useState<(typeof panels)[number]>("Couple");
+export function EditorShell({
+  invitationId,
+  slug,
+  initialTitle,
+  initialDocument,
+  initialEvents,
+  initialStatus,
+}: EditorShellProps) {
+  const router = useRouter();
+  const [activePanel, setActivePanel] = useState<Panel>("Couple");
   const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
+  const [publishUrl, setPublishUrl] = useState<string | null>(null);
+
+  const editor = useInvitationEditor({
+    invitationId,
+    initialTitle,
+    initialDocument,
+    initialEvents,
+    initialStatus,
+  });
+
+  const { document: doc, setDocument, events } = editor;
+
+  function patchCouple<K extends keyof InvitationDocument["couple"]>(
+    key: K,
+    value: InvitationDocument["couple"][K],
+  ) {
+    setDocument((d) => ({ ...d, couple: { ...d.couple, [key]: value } }));
+  }
+
+  function patchFamily<K extends keyof InvitationDocument["family"]>(
+    key: K,
+    value: InvitationDocument["family"][K],
+  ) {
+    setDocument((d) => ({ ...d, family: { ...d.family, [key]: value } }));
+  }
+
+  function patchDesign(partial: Partial<InvitationDocument["design"]>) {
+    setDocument((d) => ({ ...d, design: { ...d.design, ...partial } }));
+  }
+
+  function patchOpening(partial: Partial<InvitationDocument["opening"]>) {
+    setDocument((d) => ({ ...d, opening: { ...d.opening, ...partial } }));
+  }
+
+  function patchSettings(partial: Partial<InvitationDocument["settings"]>) {
+    setDocument((d) => ({ ...d, settings: { ...d.settings, ...partial } }));
+  }
+
+  async function onPublish() {
+    const url = await editor.publish();
+    if (url) {
+      setPublishUrl(url);
+      router.refresh();
+    }
+  }
+
+  const saveLabel =
+    editor.saveStatus === "saving"
+      ? "Saving…"
+      : editor.saveStatus === "error"
+        ? "Save failed"
+        : editor.dirty
+          ? "Unsaved changes"
+          : "All changes saved";
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="heading-display text-2xl">
-            {mode === "create" ? "Invitation editor" : "Edit invitation"}
-          </h1>
-          <p className="text-xs text-muted">Autosave, publish, and AI Concierge — Phase 3+</p>
+          <input
+            value={editor.title}
+            onChange={(e) => editor.setTitle(e.target.value)}
+            className="heading-display w-full max-w-md border-0 bg-transparent text-2xl outline-none focus:underline"
+            aria-label="Invitation title"
+          />
+          <p className="text-xs text-muted">
+            {saveLabel}
+            {editor.status === "PUBLISHED" ? " · Published" : " · Draft"}
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm">
-            Save draft
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => editor.saveNow()}>
+            Save now
           </Button>
-          <Button type="button" size="sm">
-            Publish
-          </Button>
+          {editor.status === "PUBLISHED" ? (
+            <>
+              <Link
+                href={`/invite/${slug}`}
+                target="_blank"
+                className="text-xs text-burgundy underline"
+              >
+                View live
+              </Link>
+              <Button type="button" variant="ghost" size="sm" onClick={() => editor.unpublish()}>
+                Unpublish
+              </Button>
+            </>
+          ) : (
+            <Button type="button" size="sm" onClick={onPublish}>
+              Publish
+            </Button>
+          )}
         </div>
       </header>
 
-      <div className="grid flex-1 gap-4 lg:grid-cols-[240px_1fr_280px]">
+      {publishUrl ? (
+        <p className="rounded-lg bg-emerald/10 px-4 py-2 text-sm text-emerald">
+          Published! Share: <Link href={publishUrl}>{publishUrl}</Link>
+        </p>
+      ) : null}
+
+      <div className="grid flex-1 gap-4 lg:grid-cols-[240px_1fr_300px]">
         <aside className="premium-card h-fit space-y-1 p-3 lg:sticky lg:top-4">
           {panels.map((p) => (
             <button
@@ -78,45 +177,178 @@ export function EditorShell({ mode }: EditorShellProps) {
               previewMode === "mobile" ? "max-w-sm" : "max-w-3xl"
             }`}
           >
-            <InvitationRenderer document={doc} />
+            <InvitationRenderer document={doc} events={events} />
           </div>
         </section>
 
-        <aside className="premium-card space-y-4 p-4">
+        <aside className="premium-card max-h-[70vh] space-y-4 overflow-y-auto p-4">
           <h2 className="text-sm font-semibold text-burgundy">{activePanel}</h2>
+
           {activePanel === "Couple" ? (
-            <>
-              <Field
-                label="Bride name"
-                value={doc.couple.brideName}
-                onChange={(v) =>
-                  setDoc((d) => ({ ...d, couple: { ...d.couple, brideName: v } }))
-                }
+            <PanelFields>
+              <EditorField label="Bride name" value={doc.couple.brideName} onChange={(v) => patchCouple("brideName", v)} />
+              <EditorField label="Groom name" value={doc.couple.groomName} onChange={(v) => patchCouple("groomName", v)} />
+              <EditorField
+                label="Display name"
+                value={doc.couple.coupleDisplayName ?? ""}
+                onChange={(v) => patchCouple("coupleDisplayName", v)}
               />
-              <Field
-                label="Groom name"
-                value={doc.couple.groomName}
-                onChange={(v) =>
-                  setDoc((d) => ({ ...d, couple: { ...d.couple, groomName: v } }))
-                }
-              />
-              <Field
-                label="Wedding date"
+              <EditorField
+                label="Wedding date (display)"
                 value={doc.couple.weddingDateDisplay}
-                onChange={(v) =>
-                  setDoc((d) => ({ ...d, couple: { ...d.couple, weddingDateDisplay: v } }))
-                }
+                onChange={(v) => patchCouple("weddingDateDisplay", v)}
               />
-            </>
-          ) : (
-            <p className="text-sm text-muted">
-              Controls for {activePanel} will connect to the API in Phase 3.
-            </p>
-          )}
+              <EditorField
+                label="Venue / location"
+                value={doc.couple.venueDisplay}
+                onChange={(v) => patchCouple("venueDisplay", v)}
+              />
+              <EditorField
+                label="Welcome message"
+                value={doc.couple.welcomeMessage}
+                onChange={(v) => patchCouple("welcomeMessage", v)}
+                multiline
+              />
+              <EditorField
+                label="Our story"
+                value={doc.couple.loveStory ?? ""}
+                onChange={(v) => patchCouple("loveStory", v)}
+                multiline
+              />
+            </PanelFields>
+          ) : null}
+
+          {activePanel === "Family" ? (
+            <PanelFields>
+              <EditorField
+                label="Bride's father"
+                value={doc.family.brideFather ?? ""}
+                onChange={(v) => patchFamily("brideFather", v)}
+              />
+              <EditorField
+                label="Bride's mother"
+                value={doc.family.brideMother ?? ""}
+                onChange={(v) => patchFamily("brideMother", v)}
+              />
+              <EditorField
+                label="Groom's father"
+                value={doc.family.groomFather ?? ""}
+                onChange={(v) => patchFamily("groomFather", v)}
+              />
+              <EditorField
+                label="Groom's mother"
+                value={doc.family.groomMother ?? ""}
+                onChange={(v) => patchFamily("groomMother", v)}
+              />
+              <EditorField
+                label="Family introduction"
+                value={doc.family.familyIntroduction ?? ""}
+                onChange={(v) => patchFamily("familyIntroduction", v)}
+                multiline
+              />
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.family.showFamily !== false}
+                  onChange={(e) => patchFamily("showFamily", e.target.checked)}
+                />
+                Show family section
+              </label>
+            </PanelFields>
+          ) : null}
+
+          {activePanel === "Events" ? (
+            <EventsPanel
+              invitationId={invitationId}
+              events={events}
+              onRefresh={editor.refreshEvents}
+            />
+          ) : null}
+
+          {activePanel === "Design" ? (
+            <div className="space-y-3">
+              <p className="text-xs text-muted">Color palettes</p>
+              <div className="grid gap-2">
+                {DESIGN_PALETTES.map((palette) => (
+                  <button
+                    key={palette.id}
+                    type="button"
+                    onClick={() => patchDesign(palette.tokens)}
+                    className="rounded-lg border border-champagne px-3 py-2 text-left text-xs hover:border-gold"
+                  >
+                    {palette.label}
+                    <span
+                      className="mt-1 block h-2 w-full rounded"
+                      style={{
+                        background: `linear-gradient(90deg, ${palette.tokens.backgroundColor}, ${palette.tokens.accentColor})`,
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+              <EditorField
+                label="Heading font"
+                value={doc.design.headingFont}
+                onChange={(v) => patchDesign({ headingFont: v })}
+              />
+              <EditorField
+                label="Body font"
+                value={doc.design.bodyFont}
+                onChange={(v) => patchDesign({ bodyFont: v })}
+              />
+            </div>
+          ) : null}
+
+          {activePanel === "Opening" ? (
+            <div className="space-y-3">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.opening.enabled}
+                  onChange={(e) => patchOpening({ enabled: e.target.checked })}
+                />
+                Enable opening animation
+              </label>
+              <label className="text-xs font-medium text-muted">Style</label>
+              <select
+                value={doc.opening.style}
+                onChange={(e) =>
+                  patchOpening({
+                    style: e.target.value as InvitationDocument["opening"]["style"],
+                  })
+                }
+                className="w-full rounded-lg border border-champagne px-2 py-1.5 text-sm"
+              >
+                <option value="envelope">Animated envelope</option>
+                <option value="cinematic">Cinematic intro</option>
+                <option value="direct">Direct invitation</option>
+              </select>
+              <EditorField
+                label="Opening text"
+                value={doc.opening.openingText ?? ""}
+                onChange={(v) => patchOpening({ openingText: v })}
+              />
+            </div>
+          ) : null}
+
+          {activePanel === "RSVP" ? (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={doc.settings.rsvpEnabled !== false}
+                onChange={(e) => patchSettings({ rsvpEnabled: e.target.checked })}
+              />
+              Show RSVP button on invitation
+            </label>
+          ) : null}
         </aside>
       </div>
     </div>
   );
+}
+
+function PanelFields({ children }: { children: React.ReactNode }) {
+  return <div className="space-y-3">{children}</div>;
 }
 
 function PreviewToggle({
@@ -138,26 +370,5 @@ function PreviewToggle({
     >
       {label}
     </button>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div>
-      <label className="text-xs font-medium text-muted">{label}</label>
-      <input
-        className="mt-1 w-full rounded-lg border border-champagne px-2 py-1.5 text-sm"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </div>
   );
 }

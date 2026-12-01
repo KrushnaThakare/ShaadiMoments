@@ -11,7 +11,7 @@ Premium digital wedding invitation SaaS — templates, no-code editor, RSVPs, AI
 | 0 | Audit + architecture | Done — see `docs/AUDIT.md` |
 | 1 | Brand + public website | In progress on feature branch |
 | 2 | Auth + dashboard | Scaffolded |
-| 3 | Editor + template engine | Shell + renderer stub |
+| 3 | Editor + template engine | Autosave, publish, events (see `docs/PHASE3.md`) |
 | 4–9 | Per master prompt | Planned |
 
 ## Quick start
