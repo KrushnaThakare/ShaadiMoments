@@ -28,6 +28,8 @@ npm run dev
 
 Prisma reads **`.env`**; Next.js loads **`.env.local`**. Keep `DATABASE_URL` and `NEXT_PUBLIC_APP_URL` in sync. If Next.js uses port **3001**, set `NEXT_PUBLIC_APP_URL=http://localhost:3001`.
 
+**Do not use `npm audit fix --force`** — it upgrades Next/Prisma to incompatible versions. See `ENVIRONMENT.md` if you already ran it.
+
 Open [http://localhost:3000](http://localhost:3000).
 
 ## Documentation

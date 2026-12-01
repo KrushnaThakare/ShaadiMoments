@@ -57,3 +57,20 @@ docker compose up -d   # if using Docker Postgres
 npx prisma migrate dev
 npm run dev
 ```
+
+## Dependency security (important)
+
+This project targets **Next.js 15.5.x** and **Prisma 6.19.x**. They are pinned in `package.json` (and `overrides`).
+
+**Do not run `npm audit fix --force`.** npm will jump to Next 16 and Prisma 7 and break the app and CLI.
+
+If you already ran it, restore from git and reinstall:
+
+```bash
+git checkout main -- package.json package-lock.json
+rm -rf node_modules .next
+npm install
+npx prisma generate
+```
+
+`npm audit` may still report issues in transitive dev dependencies (e.g. `effect` via newer Prisma tooling). That is acceptable for local dev until we upgrade stacks on purpose. Use `npm audit` without `--force` to review only.
