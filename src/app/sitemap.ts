@@ -1,8 +1,9 @@
 import { TEMPLATES } from "@/lib/data/templates";
+import { getSiteUrl } from "@/lib/site-url";
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://shaadimoments.com";
+  const base = getSiteUrl();
   const staticPaths = [
     "",
     "/explore",
