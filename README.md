@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# ShaadiMoments
-=======
 # Shaadi Moments
 
 **Your Wedding. Your Story. Your Moments.**
@@ -21,12 +18,15 @@ Premium digital wedding invitation SaaS — templates, no-code editor, RSVPs, AI
 
 ```bash
 npm install
+cp .env.example .env
 cp .env.example .env.local
-# Set DATABASE_URL and NEXT_PUBLIC_APP_URL
-npx prisma generate
+# Edit both files: set DATABASE_URL and NEXT_PUBLIC_APP_URL (see .env.example)
+docker compose up -d    # optional: local Postgres
 npx prisma migrate dev
 npm run dev
 ```
+
+Prisma reads **`.env`**; Next.js loads **`.env.local`**. Keep `DATABASE_URL` and `NEXT_PUBLIC_APP_URL` in sync. If Next.js uses port **3001**, set `NEXT_PUBLIC_APP_URL=http://localhost:3001`.
 
 Open [http://localhost:3000](http://localhost:3000).
 
@@ -44,4 +44,3 @@ Open [http://localhost:3000](http://localhost:3000).
 ## License
 
 Proprietary — Shaadi Moments.
->>>>>>> 4389e7a (feat: Phase 0 audit and Phase 1 Shaadi Moments foundation)

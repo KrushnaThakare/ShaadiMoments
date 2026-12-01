@@ -1,0 +1,20 @@
+# Optional local PostgreSQL for migrations and custom-design enquiries.
+# Start: docker compose up -d
+# DATABASE_URL for .env and .env.local:
+# postgresql://postgres:postgres@localhost:5432/shaadimoments?schema=public
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: shaadimoments
+    ports:
+      - "5432:5432"
+    volumes:
+      - shaadimoments_pg:/var/lib/postgresql/data
+
+volumes:
+  shaadimoments_pg:
