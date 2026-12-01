@@ -1,17 +1,67 @@
 "use client";
 
 import { MotionLottieLayer } from "@/components/motion/motion-lottie-layer";
-import type { InvitationMotionTimeline } from "@/lib/motion/motion-types";
+import { motionAspectClass } from "@/lib/motion/aspect-ratio";
+import type { InvitationMotionTimeline, MotionLayer } from "@/lib/motion/motion-types";
 import { useMotionPlayback } from "@/lib/motion/use-motion-playback";
+import { useRef } from "react";
 
 interface MotionPreviewProps {
   timeline: InvitationMotionTimeline;
-  /** Editor can control playback; public invite auto-plays when content is visible. */
   autoPlay?: boolean;
-  /** Controlled scrub time (editor). When set, disables internal clock. */
   scrubTimeMs?: number;
   className?: string;
   children?: React.ReactNode;
+  editing?: boolean;
+  frameAspect?: boolean;
+  selectedLayerId?: string | null;
+  onSelectLayer?: (id: string | null) => void;
+  onLayerPatch?: (id: string, partial: Partial<MotionLayer>) => void;
+}
+
+function MotionOverlay({
+  timeline,
+  timeMs,
+  editing,
+  selectedLayerId,
+  onSelectLayer,
+  onLayerPatch,
+  stageRef,
+}: {
+  timeline: InvitationMotionTimeline;
+  timeMs: number;
+  editing: boolean;
+  selectedLayerId: string | null;
+  onSelectLayer?: (id: string | null) => void;
+  onLayerPatch?: (id: string, partial: Partial<MotionLayer>) => void;
+  stageRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  return (
+    <div
+      className={`absolute inset-0 overflow-hidden ${editing ? "" : "pointer-events-none"}`}
+      aria-hidden={!editing}
+      onClick={editing ? () => onSelectLayer?.(null) : undefined}
+      onKeyDown={undefined}
+    >
+      {[...timeline.layers]
+        .sort((a, b) => a.zIndex - b.zIndex)
+        .map((layer) =>
+          layer.kind === "lottie" ? (
+            <MotionLottieLayer
+              key={layer.id}
+              layer={layer}
+              timeMs={timeMs}
+              fps={timeline.fps}
+              editing={editing}
+              selected={selectedLayerId === layer.id}
+              stageRef={stageRef}
+              onSelect={() => onSelectLayer?.(layer.id)}
+              onPositionChange={(x, y) => onLayerPatch?.(layer.id, { x, y })}
+            />
+          ) : null,
+        )}
+    </div>
+  );
 }
 
 export function MotionPreview({
@@ -20,27 +70,57 @@ export function MotionPreview({
   scrubTimeMs,
   className = "",
   children,
+  editing = false,
+  frameAspect = false,
+  selectedLayerId = null,
+  onSelectLayer,
+  onLayerPatch,
 }: MotionPreviewProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
   const shouldRun = timeline.enabled && timeline.layers.some((l) => !l.hidden);
-  const internal = useMotionPlayback(timeline.durationMs, autoPlay && scrubTimeMs === undefined);
+  const internal = useMotionPlayback(timeline.durationMs, autoPlay && scrubTimeMs === undefined && !editing);
   const timeMs = scrubTimeMs !== undefined ? scrubTimeMs : internal.timeMs;
 
-  if (!shouldRun) {
-    return children ? <div className={className}>{children}</div> : null;
+  const aspectClass = motionAspectClass(timeline.aspectRatio);
+
+  if (frameAspect) {
+    return (
+      <div
+        ref={stageRef}
+        className={`relative mx-auto w-full max-w-sm overflow-hidden rounded-xl border border-champagne bg-white ${aspectClass} ${className}`}
+      >
+        <div className="absolute inset-0 overflow-y-auto">{children}</div>
+        {shouldRun ? (
+          <MotionOverlay
+            timeline={timeline}
+            timeMs={timeMs}
+            editing={editing}
+            selectedLayerId={selectedLayerId}
+            onSelectLayer={onSelectLayer}
+            onLayerPatch={onLayerPatch}
+            stageRef={stageRef}
+          />
+        ) : null}
+      </div>
+    );
   }
 
-  const sorted = [...timeline.layers].sort((a, b) => a.zIndex - b.zIndex);
+  if (!shouldRun) {
+    return children ? <div className={`relative ${className}`}>{children}</div> : null;
+  }
 
   return (
-    <div className={`relative ${className}`}>
+    <div ref={stageRef} className={`relative ${className}`}>
       {children}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        {sorted.map((layer) =>
-          layer.kind === "lottie" ? (
-            <MotionLottieLayer key={layer.id} layer={layer} timeMs={timeMs} fps={timeline.fps} />
-          ) : null,
-        )}
-      </div>
+      <MotionOverlay
+        timeline={timeline}
+        timeMs={timeMs}
+        editing={editing}
+        selectedLayerId={selectedLayerId}
+        onSelectLayer={onSelectLayer}
+        onLayerPatch={onLayerPatch}
+        stageRef={stageRef}
+      />
     </div>
   );
 }

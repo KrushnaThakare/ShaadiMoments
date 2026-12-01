@@ -2,7 +2,24 @@
   "version": 1,
   "categories": [
     { "id": "wedding-elements", "label": "Wedding Elements", "assets": [] },
-    { "id": "hearts-romantic", "label": "Hearts & Romantic", "assets": [] },
+    {
+      "id": "hearts-romantic",
+      "label": "Hearts & Romantic",
+      "assets": [
+        {
+          "id": "heart-pulse-rose",
+          "name": "Rose Heart Pulse",
+          "categoryId": "hearts-romantic",
+          "format": "lottie",
+          "src": "/assets/lottie/heart-pulse.json",
+          "thumbnail": "/assets/thumbnails/heart-pulse.svg",
+          "durationMs": 2000,
+          "hasAlpha": true,
+          "license": "MIT (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
     {
       "id": "sparkles",
       "label": "Sparkles & Magical",

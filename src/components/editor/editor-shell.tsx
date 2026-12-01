@@ -20,8 +20,9 @@ import { DESIGN_PALETTES } from "@/lib/invitation/palettes";
 import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
 import type { Visibility } from "@prisma/client";
 import Link from "next/link";
+import type { MotionLayer } from "@/lib/motion/motion-types";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const panels = [
   "Layout",
@@ -65,10 +66,11 @@ export function EditorShell({
   const router = useRouter();
   const [activePanel, setActivePanel] = useState<Panel>("Layout");
   const [selectedCanvasId, setSelectedCanvasId] = useState<string | null>(null);
-  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
+  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile" | "reels">("reels");
   const [publishUrl, setPublishUrl] = useState<string | null>(null);
   const [motionScrubMs, setMotionScrubMs] = useState(0);
   const [motionPlaying, setMotionPlaying] = useState(true);
+  const [selectedMotionLayerId, setSelectedMotionLayerId] = useState<string | null>(null);
 
   const editor = useInvitationEditor({
     invitationId,
@@ -94,6 +96,17 @@ export function EditorShell({
     setMotionTimeline,
   } = editor;
   const canvasMode = doc.settings.layoutMode === "canvas";
+
+  useEffect(() => {
+    if (activePanel === "Motion") setPreviewMode("reels");
+  }, [activePanel]);
+
+  function patchMotionLayer(id: string, partial: Partial<MotionLayer>) {
+    setMotionTimeline({
+      ...motionTimeline,
+      layers: motionTimeline.layers.map((l) => (l.id === id ? { ...l, ...partial } : l)),
+    });
+  }
 
   function patchCouple<K extends keyof InvitationDocument["couple"]>(
     key: K,
@@ -216,6 +229,11 @@ export function EditorShell({
               active={previewMode === "mobile"}
               onClick={() => setPreviewMode("mobile")}
             />
+            <PreviewToggle
+              label="Reels 9:16"
+              active={previewMode === "reels"}
+              onClick={() => setPreviewMode("reels")}
+            />
           </div>
           <GoogleFontsLoader
             families={[doc.design.headingFont, doc.design.bodyFont, doc.design.decorativeFont].filter(
@@ -223,19 +241,29 @@ export function EditorShell({
             ) as string[]}
           />
           <div
-            className={`mx-auto w-full overflow-auto rounded-xl border border-champagne bg-white ${
-              previewMode === "mobile" ? "max-w-sm" : "max-w-3xl"
-            }`}
+            className={
+              previewMode === "reels"
+                ? "mx-auto w-full"
+                : `mx-auto w-full overflow-auto rounded-xl border border-champagne bg-white ${
+                    previewMode === "mobile" ? "max-w-sm" : "max-w-3xl"
+                  }`
+            }
           >
             <MotionPreview
               timeline={motionTimeline}
               autoPlay={motionPlaying}
               scrubTimeMs={motionPlaying ? undefined : motionScrubMs}
+              frameAspect={previewMode === "reels"}
+              editing={activePanel === "Motion"}
+              selectedLayerId={selectedMotionLayerId}
+              onSelectLayer={setSelectedMotionLayerId}
+              onLayerPatch={patchMotionLayer}
+              className={previewMode === "reels" ? "" : "rounded-xl border border-champagne bg-white"}
             >
               {canvasMode ? (
                 <CanvasStage
                   layout={canvasLayout}
-                  editing
+                  editing={activePanel === "Canvas"}
                   selectedId={selectedCanvasId}
                   onSelect={setSelectedCanvasId}
                   onLayoutChange={setCanvasLayout}
@@ -520,6 +548,8 @@ export function EditorShell({
               onPlaybackTimeChange={setMotionScrubMs}
               playing={motionPlaying}
               onPlayingChange={setMotionPlaying}
+              selectedLayerId={selectedMotionLayerId}
+              onSelectLayer={setSelectedMotionLayerId}
             />
           ) : null}
 
