@@ -6,7 +6,7 @@
 |-----------|---------|
 | **M8a** | GSAP layer transforms + Lottie playback via `MotionPreview` |
 | **M8b** | Dark **Motion library** panel with categories; only `ready` assets are addable |
-| **M8c (partial)** | Layer list, scrubber, start/end/position/opacity, duplicate/delete |
+| **M8c** | Layer list, scrubber, **draggable preview + timeline bars**, 9:16 Reels frame |
 
 ## Data
 
@@ -30,8 +30,19 @@ Canvas blocks remain `{ "version": 1, "blocks": [...] }` in the same array when 
 - Bundled Lottie: `public/assets/lottie/sparkle-shimmer.json`
 - Add more packs under `public/assets/` and register with `"status": "ready"`.
 
+## 9:16 + dragging
+
+- Editor preview toggle **Reels 9:16** (default when Motion panel is open)
+- Drag layers on the preview; **Lock** in layer settings
+- Drag timeline bars; edge handles trim start/end
+- Public invite: 9:16 frame when composition format is 9:16 (RSVP below the story)
+
+## Assets
+
+- Golden Shimmer (`sparkle-shimmer.json`)
+- Rose Heart Pulse (`heart-pulse.json`)
+
 ## Not yet
 
-- WebM overlays, Rive, GSAP scene presets
-- Drag timeline bars, full CapCut-style multi-track UI
-- Video export (M9)
+- WebM overlays, Rive, on-canvas scale/rotate handles
+- Multi-track CapCut UI, video export (M9)

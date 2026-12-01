@@ -45,6 +45,12 @@ export function PublicInvitationView({
           ? ""
           : "invite-entrance-fade";
 
+  const motion = motionTimeline ?? defaultMotionTimeline();
+  const storyReels =
+    motion.enabled &&
+    motion.layers.length > 0 &&
+    motion.aspectRatio === "9:16";
+
   const fontFamilies = [
     document.design.headingFont,
     document.design.bodyFont,
@@ -65,32 +71,39 @@ export function PublicInvitationView({
         />
       ) : null}
       {showContent ? (
-        <MotionPreview timeline={motionTimeline ?? defaultMotionTimeline()} autoPlay>
-          <div className={entranceClass}>
-            {useCanvas ? (
-              <p className="sr-only">
-                {document.couple.coupleDisplayName ??
-                  `${document.couple.brideName} & ${document.couple.groomName}`}
-              </p>
-            ) : null}
-            {useCanvas && canvasLayout ? (
-              <div className="mx-auto max-w-3xl px-2">
-                <CanvasStage layout={canvasLayout} />
-              </div>
-            ) : null}
-            <InvitationRenderer
-              document={document}
-              events={events}
-              gallery={gallery}
-              showRsvp={false}
-              hideOpeningBanner
-              showHero={!useCanvas}
-            />
-            {document.settings.rsvpEnabled !== false ? (
+        <div className={storyReels ? "mx-auto w-full max-w-md px-2" : undefined}>
+          <MotionPreview timeline={motion} autoPlay frameAspect={storyReels}>
+            <div className={entranceClass}>
+              {useCanvas ? (
+                <p className="sr-only">
+                  {document.couple.coupleDisplayName ??
+                    `${document.couple.brideName} & ${document.couple.groomName}`}
+                </p>
+              ) : null}
+              {useCanvas && canvasLayout ? (
+                <div className={storyReels ? "px-1" : "mx-auto max-w-3xl px-2"}>
+                  <CanvasStage layout={canvasLayout} />
+                </div>
+              ) : null}
+              <InvitationRenderer
+                document={document}
+                events={events}
+                gallery={gallery}
+                showRsvp={false}
+                hideOpeningBanner
+                showHero={!useCanvas}
+              />
+              {!storyReels && document.settings.rsvpEnabled !== false ? (
+                <PublicRsvpForm slug={slug} settings={document.settings} />
+              ) : null}
+            </div>
+          </MotionPreview>
+          {storyReels && document.settings.rsvpEnabled !== false ? (
+            <div className="mt-6">
               <PublicRsvpForm slug={slug} settings={document.settings} />
-            ) : null}
-          </div>
-        </MotionPreview>
+            </div>
+          ) : null}
+        </div>
       ) : null}
       <MusicControls music={document.settings.music} active={showContent} />
     </div>

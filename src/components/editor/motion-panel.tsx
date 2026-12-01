@@ -1,7 +1,9 @@
 "use client";
 
 import { MotionAssetBrowser } from "@/components/editor/motion-asset-browser";
+import { MotionTimelineTracks } from "@/components/editor/motion-timeline-tracks";
 import type { MotionAssetEntry } from "@/lib/motion/asset-registry";
+import type { MotionAspectRatio } from "@/lib/motion/motion-types";
 import { newMotionLayer, type InvitationMotionTimeline, type MotionLayer } from "@/lib/motion/motion-types";
 
 interface MotionPanelProps {
@@ -11,6 +13,8 @@ interface MotionPanelProps {
   onPlaybackTimeChange: (ms: number) => void;
   playing: boolean;
   onPlayingChange: (playing: boolean) => void;
+  selectedLayerId: string | null;
+  onSelectLayer: (id: string | null) => void;
 }
 
 export function MotionPanel({
@@ -20,6 +24,8 @@ export function MotionPanel({
   onPlaybackTimeChange,
   playing,
   onPlayingChange,
+  selectedLayerId,
+  onSelectLayer,
 }: MotionPanelProps) {
   function patchLayer(id: string, partial: Partial<MotionLayer>) {
     onChange({
@@ -46,8 +52,11 @@ export function MotionPanel({
     onChange({
       ...timeline,
       enabled: true,
+      aspectRatio: timeline.aspectRatio || "9:16",
       layers: [...timeline.layers, layer],
     });
+    onSelectLayer(layer.id);
+    onPlayingChange(false);
   }
 
   return (
@@ -89,6 +98,29 @@ export function MotionPanel({
           {timeline.layers.length} layer{timeline.layers.length === 1 ? "" : "s"}
         </p>
         <label className="block text-xs text-muted">
+          Format (primary: vertical Reels)
+          <select
+            value={timeline.aspectRatio}
+            onChange={(e) =>
+              onChange({ ...timeline, aspectRatio: e.target.value as MotionAspectRatio })
+            }
+            className="mt-1 w-full rounded border border-champagne px-2 py-1.5 text-sm"
+          >
+            <option value="9:16">9:16 Story / Reels / WhatsApp status</option>
+            <option value="1:1">1:1 Square</option>
+            <option value="16:9">16:9 Landscape</option>
+          </select>
+        </label>
+        {timeline.layers.length > 0 ? (
+          <MotionTimelineTracks
+            durationMs={timeline.durationMs}
+            layers={timeline.layers}
+            selectedLayerId={selectedLayerId}
+            onSelectLayer={(id) => onSelectLayer(id)}
+            onPatchLayer={patchLayer}
+          />
+        ) : null}
+        <label className="block text-xs text-muted">
           Composition length (ms)
           <input
             type="number"
@@ -107,6 +139,8 @@ export function MotionPanel({
       {timeline.layers.length > 0 ? (
         <MotionLayerList
           layers={timeline.layers}
+          selectedLayerId={selectedLayerId}
+          onSelectLayer={onSelectLayer}
           onPatch={patchLayer}
           onRemove={removeLayer}
           onDuplicate={duplicateLayer}
@@ -120,13 +154,15 @@ export function MotionPanel({
 
 function MotionLayerList(props: {
   layers: MotionLayer[];
+  selectedLayerId: string | null;
+  onSelectLayer: (id: string | null) => void;
   onPatch: (id: string, partial: Partial<MotionLayer>) => void;
   onRemove: (id: string) => void;
   onDuplicate: (id: string) => void;
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-burgundy">Layers</p>
+      <p className="text-xs font-semibold text-burgundy">Layers — drag on preview to move</p>
       {props.layers.map((layer, index) => (
         <MotionLayerEditor key={layer.id} layer={layer} index={index} {...props} />
       ))}
@@ -137,14 +173,23 @@ function MotionLayerList(props: {
 function MotionLayerEditor(props: {
   layer: MotionLayer;
   index: number;
+  selectedLayerId: string | null;
+  onSelectLayer: (id: string | null) => void;
   onPatch: (id: string, partial: Partial<MotionLayer>) => void;
   onRemove: (id: string) => void;
   onDuplicate: (id: string) => void;
 }) {
   const { layer } = props;
+  const selected = props.selectedLayerId === layer.id;
   return (
-    <details className="rounded-lg border border-champagne/50 p-2 text-sm" open={props.index === 0}>
-      <summary className="cursor-pointer text-xs font-medium">
+    <details
+      className={`rounded-lg border p-2 text-sm ${selected ? "border-burgundy bg-burgundy/5" : "border-champagne/50"}`}
+      open={selected || props.index === 0}
+    >
+      <summary
+        className="cursor-pointer text-xs font-medium"
+        onClick={() => props.onSelectLayer(layer.id)}
+      >
         Layer {props.index + 1} · {layer.assetId}
         {layer.hidden ? " (hidden)" : ""}
       </summary>
@@ -224,6 +269,14 @@ function MotionLayerEditor(props: {
             onChange={(e) => props.onPatch(layer.id, { hidden: e.target.checked })}
           />
           Hide layer
+        </label>
+        <label className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={layer.locked}
+            onChange={(e) => props.onPatch(layer.id, { locked: e.target.checked })}
+          />
+          Lock (disable drag)
         </label>
         <div className="flex gap-2">
           <button
