@@ -1,7 +1,11 @@
 "use client";
 
+import { CanvasStage } from "@/components/canvas/canvas-stage";
+import { CanvasPanel } from "@/components/editor/canvas-panel";
 import { FontFamilySelect } from "@/components/editor/font-family-select";
 import { EventsPanel } from "@/components/editor/events-panel";
+import { defaultCanvasLayout } from "@/lib/invitation/canvas-types";
+import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import { GoogleFontsLoader } from "@/components/invitation/google-fonts-loader";
 import { MediaPanel } from "@/components/editor/media-panel";
 import { SharePanel } from "@/components/editor/share-panel";
@@ -17,6 +21,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const panels = [
+  "Layout",
+  "Canvas",
   "Couple",
   "Family",
   "Events",
@@ -36,6 +42,7 @@ interface EditorShellProps {
   initialVisibility: Visibility;
   initialDocument: InvitationDocument;
   initialEvents: EditorEventItem[];
+  initialCanvas: InvitationCanvasLayout;
   initialStatus: string;
 }
 
@@ -46,10 +53,12 @@ export function EditorShell({
   initialVisibility,
   initialDocument,
   initialEvents,
+  initialCanvas,
   initialStatus,
 }: EditorShellProps) {
   const router = useRouter();
-  const [activePanel, setActivePanel] = useState<Panel>("Couple");
+  const [activePanel, setActivePanel] = useState<Panel>("Layout");
+  const [selectedCanvasId, setSelectedCanvasId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
   const [publishUrl, setPublishUrl] = useState<string | null>(null);
 
@@ -60,10 +69,12 @@ export function EditorShell({
     initialVisibility,
     initialDocument,
     initialEvents,
+    initialCanvas,
     initialStatus,
   });
 
-  const { document: doc, setDocument, events, slug, visibility } = editor;
+  const { document: doc, setDocument, events, slug, visibility, canvasLayout, setCanvasLayout } = editor;
+  const canvasMode = doc.settings.layoutMode === "canvas";
 
   function patchCouple<K extends keyof InvitationDocument["couple"]>(
     key: K,
@@ -197,12 +208,66 @@ export function EditorShell({
               previewMode === "mobile" ? "max-w-sm" : "max-w-3xl"
             }`}
           >
-            <InvitationRenderer document={doc} events={events} />
+            {canvasMode ? (
+              <CanvasStage
+                layout={canvasLayout}
+                editing
+                selectedId={selectedCanvasId}
+                onSelect={setSelectedCanvasId}
+                onLayoutChange={setCanvasLayout}
+              />
+            ) : (
+              <InvitationRenderer document={doc} events={events} />
+            )}
           </div>
         </section>
 
         <aside className="premium-card max-h-[70vh] space-y-4 overflow-y-auto p-4">
           <h2 className="text-sm font-semibold text-burgundy">{activePanel}</h2>
+
+          {activePanel === "Layout" ? (
+            <div className="space-y-3">
+              <p className="text-xs text-muted">
+                <strong>Template</strong> uses the classic invitation. <strong>Canvas</strong> lets you drag text and
+                images on a custom stage (events and RSVP still appear below).
+              </p>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="layoutMode"
+                  checked={!canvasMode}
+                  onChange={() => patchSettings({ layoutMode: "template" })}
+                />
+                Template layout
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="layoutMode"
+                  checked={canvasMode}
+                  onChange={() => {
+                    patchSettings({ layoutMode: "canvas" });
+                    if (canvasLayout.blocks.length === 0) {
+                      setCanvasLayout(defaultCanvasLayout(doc.design));
+                    }
+                    setActivePanel("Canvas");
+                  }}
+                />
+                Canvas layout (movable blocks)
+              </label>
+            </div>
+          ) : null}
+
+          {activePanel === "Canvas" ? (
+            <CanvasPanel
+              layout={canvasLayout}
+              design={doc.design}
+              invitationId={invitationId}
+              selectedId={selectedCanvasId}
+              onSelect={setSelectedCanvasId}
+              onChange={setCanvasLayout}
+            />
+          ) : null}
 
           {activePanel === "Couple" ? (
             <PanelFields>

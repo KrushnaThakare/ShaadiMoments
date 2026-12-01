@@ -14,6 +14,7 @@ Premium digital wedding invitation SaaS — templates, no-code editor, RSVPs, AI
 | 3 | Editor + template engine | Autosave, publish, events (see `docs/PHASE3.md`) |
 | 4 | Public experience | Media, sharing, privacy, guest RSVP (see `docs/PHASE4.md`) |
 | 5 | RSVP & guests | Dashboard, CSV export, RSVP settings (see `docs/PHASE5.md`) |
+| 7 | Canvas editor | Drag text/images, custom background (see `docs/PHASE7.md`) |
 | 4–9 | Per master prompt | Planned |
 
 ## Quick start

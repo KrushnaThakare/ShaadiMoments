@@ -62,8 +62,12 @@ export interface InvitationMusic {
   title?: string;
 }
 
+export type InvitationLayoutMode = "template" | "canvas";
+
 export interface InvitationSettings {
   templateSlug?: string;
+  /** When `canvas`, invitation uses movable blocks in `sections` JSON. */
+  layoutMode?: InvitationLayoutMode;
   showCountdown?: boolean;
   rsvpEnabled?: boolean;
   requireEmail?: boolean;

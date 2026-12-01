@@ -1,5 +1,7 @@
 "use client";
 
+import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
+import { sectionsFromCanvas } from "@/lib/invitation/canvas-mapper";
 import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
 import { payloadFromDocument } from "@/lib/invitation/db-mapper";
 import type { Visibility } from "@prisma/client";
@@ -14,6 +16,7 @@ interface UseInvitationEditorOptions {
   initialVisibility: Visibility;
   initialDocument: InvitationDocument;
   initialEvents: EditorEventItem[];
+  initialCanvas: InvitationCanvasLayout;
   initialStatus: string;
 }
 
@@ -24,6 +27,7 @@ export function useInvitationEditor({
   initialVisibility,
   initialDocument,
   initialEvents,
+  initialCanvas,
   initialStatus,
 }: UseInvitationEditorOptions) {
   const [title, setTitle] = useState(initialTitle);
@@ -31,6 +35,7 @@ export function useInvitationEditor({
   const [visibility, setVisibility] = useState<Visibility>(initialVisibility);
   const [document, setDocument] = useState<InvitationDocument>(initialDocument);
   const [events, setEvents] = useState<EditorEventItem[]>(initialEvents);
+  const [canvasLayout, setCanvasLayout] = useState<InvitationCanvasLayout>(initialCanvas);
   const [status, setStatus] = useState(initialStatus);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [dirty, setDirty] = useState(false);
@@ -45,8 +50,12 @@ export function useInvitationEditor({
     return {
       title,
       ...payload,
+      sections:
+        document.settings.layoutMode === "canvas"
+          ? sectionsFromCanvas(canvasLayout)
+          : undefined,
     };
-  }, [document, title]);
+  }, [canvasLayout, document, title]);
 
   const saveNow = useCallback(async () => {
     setSaveStatus("saving");
@@ -188,6 +197,8 @@ export function useInvitationEditor({
     setDocument,
     events,
     setEvents,
+    canvasLayout,
+    setCanvasLayout,
     status,
     saveStatus,
     dirty,

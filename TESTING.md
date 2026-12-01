@@ -39,6 +39,15 @@ npm run build
 | Public RSVP | Row in `RsvpResponse`; duplicate email 409 |
 | Visibility UNLISTED | Page loads; `robots` noindex |
 
+## Phase 7 canvas (manual)
+
+| Test | Expected |
+|------|----------|
+| Enable canvas layout | Stage appears in preview |
+| Drag text block | Position updates; autosave |
+| Typography inspector | Font/size/color on live invite |
+| Publish canvas invite | Custom hero + events below |
+
 ## Phase 6 experience (manual)
 
 | Test | Expected |
