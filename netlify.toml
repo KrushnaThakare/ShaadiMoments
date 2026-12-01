@@ -1,0 +1,17 @@
+# Netlify — Next.js app (Node server / API routes).
+# Database is NOT on Netlify: use Neon, Supabase, or Render Postgres and set DATABASE_URL
+# in Site → Environment variables.
+#
+# https://docs.netlify.com/frameworks/next-js/overview/
+
+[build]
+  command = "npx prisma generate && npx prisma migrate deploy && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Run migrations only when DATABASE_URL is set in Netlify UI (Build & deploy → Environment).
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

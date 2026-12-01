@@ -1,0 +1,32 @@
+# Render Blueprint — web app + managed PostgreSQL (one place for app + DB).
+# https://dashboard.render.com/ → New → Blueprint → connect this repo.
+#
+# After first deploy, set NEXT_PUBLIC_APP_URL to your service URL, e.g.
+# https://shaadi-moments.onrender.com
+
+databases:
+  - name: shaadimoments-db
+    plan: free
+    databaseName: shaadimoments
+    user: shaadimoments
+
+services:
+  - type: web
+    name: shaadi-moments
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npx prisma migrate deploy && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shaadimoments-db
+          property: connectionString
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: AUTH_TRUST_HOST
+        value: "true"
