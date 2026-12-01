@@ -1,3 +1,4 @@
+import { isLocalInviteImageUrl } from "@/lib/image-url";
 import { requireUser } from "@/lib/auth-server";
 import { prisma } from "@/lib/prisma";
 import Image from "next/image";
@@ -38,7 +39,7 @@ export default async function MediaPage() {
                   alt={item.caption ?? item.invitation.title}
                   fill
                   className="object-cover"
-                  unoptimized={item.url.startsWith("/invites/")}
+                  unoptimized={isLocalInviteImageUrl(item.url)}
                   sizes="(max-width: 768px) 100vw, 240px"
                 />
               </div>

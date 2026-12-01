@@ -24,7 +24,7 @@
 
 ## Render / storage
 
-Uploads save under `public/invites/{invitationId}/` (gitignored). **Render free tier disk is ephemeral** — images may disappear after redeploy. For production, configure `STORAGE_*` in `.env.example` and swap `saveInvitationImage` to S3 (Phase 5+).
+Production uploads use **Cloudinary** when `CLOUDINARY_*` is set (see `docs/STORAGE.md`). Local dev falls back to `public/invites/` (gitignored).
 
 ## Manual test checklist
 

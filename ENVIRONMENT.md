@@ -49,6 +49,18 @@ You can run **`npm run dev` without migrations** to browse the marketing site; c
 
 See `.env.example` for Razorpay, AI, storage, and email.
 
+## Image storage (production)
+
+On Render, use **Cloudinary** so gallery uploads survive redeploys. See [docs/STORAGE.md](./docs/STORAGE.md).
+
+| Variable | Required when |
+|----------|----------------|
+| `STORAGE_PROVIDER` | Set to `cloudinary` on Render |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary dashboard |
+| `CLOUDINARY_API_KEY` | Cloudinary dashboard |
+| `CLOUDINARY_API_SECRET` | Cloudinary dashboard |
+| `CLOUDINARY_FOLDER` | Optional; default `shaadi-moments/invites` |
+
 ## Setup checklist
 
 ```bash

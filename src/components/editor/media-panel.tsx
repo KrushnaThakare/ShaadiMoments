@@ -1,5 +1,6 @@
 "use client";
 
+import { isLocalInviteImageUrl } from "@/lib/image-url";
 import type { InvitationMusic } from "@/lib/invitation/types";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
@@ -77,7 +78,7 @@ export function MediaPanel({ invitationId, music, onMusicChange }: MediaPanelPro
               width={120}
               height={120}
               className="aspect-square h-auto w-full object-cover"
-              unoptimized={item.url.startsWith("/invites/")}
+              unoptimized={isLocalInviteImageUrl(item.url)}
             />
             <button
               type="button"
