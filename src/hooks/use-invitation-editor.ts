@@ -60,6 +60,7 @@ export function useInvitationEditor({
       ...payload,
       sections: mergeEditorSections({
         layoutMode: document.settings.layoutMode,
+        journeyMode: document.settings.journeyMode,
         canvas: canvasLayout,
         motion: motionTimeline,
         story,

@@ -4,10 +4,12 @@ Guests tap through **screens** instead of one long scroll — enter gate → ann
 
 ## Editor
 
-1. **Layout** → Guest journey → **Story journey**
-2. **Story** panel → enable story, reorder screens, set titles, button labels, transitions, couple photo URL
+1. **Layout** → Guest journey → **Story journey** (this turns story on and saves it with your invite — autosave ~1.5s or refresh after “Saved”)
+2. **Story** panel → edit screens, button labels, transitions, couple photo URL
 3. **Motion** → global overlays (gold bokeh, light leaks) on each scene
 4. **Media** → music with **Autoplay when guest enters** and **Loop**
+
+Both **Layout → Story journey** and the scene list are required on the live invite: `journeyMode: story` lives in settings; scenes live in `sections`.
 
 ## Data
 

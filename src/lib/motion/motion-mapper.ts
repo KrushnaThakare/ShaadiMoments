@@ -96,10 +96,11 @@ export function motionSectionFromTimeline(timeline: InvitationMotionTimeline): I
 
 export function mergeEditorSections(opts: {
   layoutMode: InvitationLayoutMode | undefined;
+  journeyMode?: "scroll" | "story";
   canvas: InvitationCanvasLayout;
   motion: InvitationMotionTimeline;
   story?: InvitationStory;
-}): unknown[] | undefined {
+}): unknown[] {
   const parts: unknown[] = [];
 
   if (opts.layoutMode === "canvas") {
@@ -110,9 +111,20 @@ export function mergeEditorSections(opts: {
     parts.push(motionSectionFromTimeline(opts.motion));
   }
 
-  if (opts.story?.enabled && opts.story.scenes.length > 0) {
-    parts.push(storySectionFromModel(opts.story));
+  const storyJourney = opts.journeyMode === "story";
+  const persistStory =
+    opts.story &&
+    opts.story.scenes.length > 0 &&
+    (storyJourney || opts.story.enabled);
+
+  if (persistStory && opts.story) {
+    parts.push(
+      storySectionFromModel({
+        ...opts.story,
+        enabled: storyJourney || opts.story.enabled,
+      }),
+    );
   }
 
-  return parts.length > 0 ? parts : undefined;
+  return parts;
 }

@@ -133,7 +133,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
         design: toJson(payload.design),
         opening: toJson(payload.opening),
         settings: toJson(payload.settings),
-        sections: data.sections ? toJson(data.sections) : undefined,
+        ...(data.sections !== undefined ? { sections: toJson(data.sections) } : {}),
         lastSavedAt: new Date(),
       },
     });

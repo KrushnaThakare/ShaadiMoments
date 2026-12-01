@@ -92,9 +92,15 @@ export function StoryPanel({ story, onChange, document, invitationId }: StoryPan
         Enable story journey (page-by-page)
       </label>
       <p className="text-xs text-muted">
-        Guests tap through screens: enter → card → venue → full invite. Set{" "}
-        <strong>Layout → journey mode</strong> to Story and configure music autoplay in Media.
+        Guests tap through screens: enter → card → venue → full invite. Choose{" "}
+        <strong>Layout → Story journey</strong> (this auto-enables story on save). Configure music autoplay in Media.
       </p>
+      {story.enabled && document.settings.journeyMode !== "story" ? (
+        <p className="rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900">
+          Story is enabled but Layout is still <strong>Single scroll</strong>. Switch Layout to{" "}
+          <strong>Story journey</strong> for guests to see tap-through screens.
+        </p>
+      ) : null}
       <button type="button" className="text-xs text-burgundy underline" onClick={syncFromCouple}>
         Sync text from Couple / Opening
       </button>
