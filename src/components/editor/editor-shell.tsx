@@ -22,7 +22,7 @@ import type { Visibility } from "@prisma/client";
 import Link from "next/link";
 import type { MotionLayer } from "@/lib/motion/motion-types";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const panels = [
   "Layout",
@@ -71,6 +71,7 @@ export function EditorShell({
   const [motionScrubMs, setMotionScrubMs] = useState(0);
   const [motionPlaying, setMotionPlaying] = useState(true);
   const [selectedMotionLayerId, setSelectedMotionLayerId] = useState<string | null>(null);
+  const previewStageRef = useRef<HTMLDivElement>(null);
 
   const editor = useInvitationEditor({
     invitationId,
@@ -250,6 +251,7 @@ export function EditorShell({
             }
           >
             <MotionPreview
+              ref={previewStageRef}
               timeline={motionTimeline}
               autoPlay={motionPlaying}
               scrubTimeMs={motionPlaying ? undefined : motionScrubMs}
@@ -550,6 +552,7 @@ export function EditorShell({
               onPlayingChange={setMotionPlaying}
               selectedLayerId={selectedMotionLayerId}
               onSelectLayer={setSelectedMotionLayerId}
+              previewStageRef={previewStageRef}
             />
           ) : null}
 

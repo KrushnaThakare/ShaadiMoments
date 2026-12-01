@@ -41,7 +41,13 @@ Canvas blocks remain `{ "version": 1, "blocks": [...] }` in the same array when 
 
 21 cinematic assets across **all 13 categories** — see `docs/MOTION_ASSET_LIBRARY.md`. Childish star/heart Lotties were removed.
 
+## Transform handles + WebM + export
+
+- **Rotate** (top knob) and **scale** (corner) on selected layers
+- **Golden Dust (WebM)** in Golden Particles
+- **Download Reels WebM** — client-side M9 preview export (see `docs/M9_EXPORT.md`)
+
 ## Not yet
 
-- WebM overlays, Rive, on-canvas scale/rotate handles
-- Multi-track CapCut UI, video export (M9)
+- Rive, server FFmpeg / Remotion
+- Multi-track CapCut UI

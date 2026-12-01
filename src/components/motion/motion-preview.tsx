@@ -6,7 +6,7 @@ import { MotionWebmLayer } from "@/components/motion/motion-webm-layer";
 import { motionAspectClass } from "@/lib/motion/aspect-ratio";
 import type { InvitationMotionTimeline, MotionLayer } from "@/lib/motion/motion-types";
 import { useMotionPlayback } from "@/lib/motion/use-motion-playback";
-import { useRef } from "react";
+import { forwardRef, useRef } from "react";
 
 interface MotionPreviewProps {
   timeline: InvitationMotionTimeline;
@@ -67,28 +67,37 @@ function MotionOverlay({
   );
 }
 
-export function MotionPreview({
-  timeline,
-  autoPlay = true,
-  scrubTimeMs,
-  className = "",
-  children,
-  editing = false,
-  frameAspect = false,
-  selectedLayerId = null,
-  onSelectLayer,
-  onLayerPatch,
-}: MotionPreviewProps) {
-  const stageRef = useRef<HTMLDivElement>(null);
+export const MotionPreview = forwardRef<HTMLDivElement, MotionPreviewProps>(function MotionPreview(
+  {
+    timeline,
+    autoPlay = true,
+    scrubTimeMs,
+    className = "",
+    children,
+    editing = false,
+    frameAspect = false,
+    selectedLayerId = null,
+    onSelectLayer,
+    onLayerPatch,
+  },
+  forwardedRef,
+) {
+  const localRef = useRef<HTMLDivElement>(null);
   const shouldRun = timeline.enabled && timeline.layers.some((l) => !l.hidden);
   const internal = useMotionPlayback(timeline.durationMs, autoPlay && scrubTimeMs === undefined && !editing);
   const timeMs = scrubTimeMs !== undefined ? scrubTimeMs : internal.timeMs;
   const aspectClass = motionAspectClass(timeline.aspectRatio);
 
+  const setRefs = (el: HTMLDivElement | null) => {
+    localRef.current = el;
+    if (typeof forwardedRef === "function") forwardedRef(el);
+    else if (forwardedRef) forwardedRef.current = el;
+  };
+
   if (frameAspect) {
     return (
       <div
-        ref={stageRef}
+        ref={setRefs}
         className={`relative mx-auto w-full max-w-sm overflow-hidden rounded-xl border border-champagne bg-white ${aspectClass} ${className}`}
       >
         <div className="absolute inset-0 overflow-y-auto">{children}</div>
@@ -100,7 +109,7 @@ export function MotionPreview({
             selectedLayerId={selectedLayerId}
             onSelectLayer={onSelectLayer}
             onLayerPatch={onLayerPatch}
-            stageRef={stageRef}
+            stageRef={localRef}
           />
         ) : null}
       </div>
@@ -112,7 +121,7 @@ export function MotionPreview({
   }
 
   return (
-    <div ref={stageRef} className={`relative ${className}`}>
+    <div ref={setRefs} className={`relative ${className}`}>
       {children}
       <MotionOverlay
         timeline={timeline}
@@ -121,8 +130,8 @@ export function MotionPreview({
         selectedLayerId={selectedLayerId}
         onSelectLayer={onSelectLayer}
         onLayerPatch={onLayerPatch}
-        stageRef={stageRef}
+        stageRef={localRef}
       />
     </div>
   );
-}
+});
