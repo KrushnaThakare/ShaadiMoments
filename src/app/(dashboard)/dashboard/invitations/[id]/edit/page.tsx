@@ -24,13 +24,11 @@ export default async function EditInvitationPage({ params }: PageProps) {
 
   return (
     <div>
-      <p className="mb-2 text-xs text-muted">
-        Slug: <span className="font-mono">/invite/{invitation.slug}</span>
-      </p>
       <EditorShell
         invitationId={invitation.id}
-        slug={invitation.slug}
         initialTitle={invitation.title}
+        initialSlug={invitation.slug}
+        initialVisibility={invitation.visibility}
         initialDocument={document}
         initialEvents={events}
         initialStatus={invitation.status}

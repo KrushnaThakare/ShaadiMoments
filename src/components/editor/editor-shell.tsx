@@ -1,12 +1,15 @@
 "use client";
 
 import { EventsPanel } from "@/components/editor/events-panel";
+import { MediaPanel } from "@/components/editor/media-panel";
+import { SharePanel } from "@/components/editor/share-panel";
 import { EditorField } from "@/components/editor/editor-field";
 import { InvitationRenderer } from "@/components/invitation/invitation-renderer";
 import { Button } from "@/components/ui/button";
 import { useInvitationEditor } from "@/hooks/use-invitation-editor";
 import { DESIGN_PALETTES } from "@/lib/invitation/palettes";
 import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
+import type { Visibility } from "@prisma/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,6 +20,8 @@ const panels = [
   "Events",
   "Design",
   "Opening",
+  "Media",
+  "Share",
   "RSVP",
 ] as const;
 
@@ -24,8 +29,9 @@ type Panel = (typeof panels)[number];
 
 interface EditorShellProps {
   invitationId: string;
-  slug: string;
   initialTitle: string;
+  initialSlug: string;
+  initialVisibility: Visibility;
   initialDocument: InvitationDocument;
   initialEvents: EditorEventItem[];
   initialStatus: string;
@@ -33,8 +39,9 @@ interface EditorShellProps {
 
 export function EditorShell({
   invitationId,
-  slug,
   initialTitle,
+  initialSlug,
+  initialVisibility,
   initialDocument,
   initialEvents,
   initialStatus,
@@ -47,12 +54,14 @@ export function EditorShell({
   const editor = useInvitationEditor({
     invitationId,
     initialTitle,
+    initialSlug,
+    initialVisibility,
     initialDocument,
     initialEvents,
     initialStatus,
   });
 
-  const { document: doc, setDocument, events } = editor;
+  const { document: doc, setDocument, events, slug, visibility } = editor;
 
   function patchCouple<K extends keyof InvitationDocument["couple"]>(
     key: K,
@@ -309,6 +318,14 @@ export function EditorShell({
                 />
                 Enable opening animation
               </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.opening.allowSkip !== false}
+                  onChange={(e) => patchOpening({ allowSkip: e.target.checked })}
+                />
+                Allow guests to skip
+              </label>
               <label className="text-xs font-medium text-muted">Style</label>
               <select
                 value={doc.opening.style}
@@ -329,6 +346,27 @@ export function EditorShell({
                 onChange={(v) => patchOpening({ openingText: v })}
               />
             </div>
+          ) : null}
+
+          {activePanel === "Media" ? (
+            <MediaPanel
+              invitationId={invitationId}
+              music={doc.settings.music}
+              onMusicChange={(music) => patchSettings({ music })}
+            />
+          ) : null}
+
+          {activePanel === "Share" ? (
+            <SharePanel
+              invitationId={invitationId}
+              slug={slug}
+              visibility={visibility}
+              onSlugChange={editor.setSlug}
+              onVisibilityChange={editor.setVisibility}
+              onSavePrivacy={editor.savePrivacy}
+              whatsappMessage={doc.settings.shareWhatsappMessage ?? ""}
+              onWhatsappMessageChange={(msg) => patchSettings({ shareWhatsappMessage: msg })}
+            />
           ) : null}
 
           {activePanel === "RSVP" ? (

@@ -1,8 +1,10 @@
 import { auth } from "@/auth";
 import { documentFromInvitation, payloadFromDocument } from "@/lib/invitation/db-mapper";
 import type { InvitationDocument } from "@/lib/invitation/types";
+import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
+import { Visibility } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -21,6 +23,15 @@ async function getOwnedInvitation(id: string, userId: string) {
 
 const patchSchema = z.object({
   title: z.string().min(1).max(200).optional(),
+  slug: z
+    .string()
+    .min(3)
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase letters, numbers, and hyphens")
+    .optional(),
+  visibility: z.nativeEnum(Visibility).optional(),
+  accessPassword: z.string().min(4).max(128).optional(),
+  clearAccessPassword: z.boolean().optional(),
   couple: z.record(z.string(), z.unknown()).optional(),
   family: z.record(z.string(), z.unknown()).optional(),
   wedding: z.record(z.string(), z.unknown()).optional(),
@@ -90,11 +101,32 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
   const payload = payloadFromDocument(doc);
 
+  let nextSlug = existing.slug;
+  if (data.slug && data.slug !== existing.slug) {
+    const taken = await prisma.invitation.findUnique({ where: { slug: data.slug } });
+    if (taken && taken.id !== id) {
+      return NextResponse.json({ error: "Slug is already in use" }, { status: 409 });
+    }
+    nextSlug = data.slug;
+  }
+
+  let passwordHash = existing.passwordHash;
+  if (data.clearAccessPassword) {
+    passwordHash = null;
+  } else if (data.accessPassword) {
+    passwordHash = await hashPassword(data.accessPassword);
+  }
+
+  const visibility = data.visibility ?? existing.visibility;
+
   try {
     const invitation = await prisma.invitation.update({
       where: { id },
       data: {
         title: data.title ?? existing.title,
+        slug: nextSlug,
+        visibility,
+        passwordHash,
         couple: toJson(payload.couple),
         family: toJson(payload.family),
         wedding: toJson(payload.wedding),

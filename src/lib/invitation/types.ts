@@ -52,10 +52,24 @@ export interface InvitationOpening {
   allowSkip?: boolean;
 }
 
+export interface InvitationMusic {
+  enabled?: boolean;
+  url?: string;
+  title?: string;
+}
+
 export interface InvitationSettings {
   templateSlug?: string;
   rsvpEnabled?: boolean;
   visibility?: string;
+  music?: InvitationMusic;
+  shareWhatsappMessage?: string;
+}
+
+export interface GalleryImage {
+  id: string;
+  url: string;
+  caption?: string | null;
 }
 
 export interface InvitationDocument {

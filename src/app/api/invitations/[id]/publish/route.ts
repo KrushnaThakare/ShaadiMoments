@@ -7,7 +7,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(_request: Request, { params }: RouteParams) {
+export async function POST(request: Request, { params }: RouteParams) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -22,11 +22,14 @@ export async function POST(_request: Request, { params }: RouteParams) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  const body = (await request.json().catch(() => ({}))) as { visibility?: Visibility };
+  const visibility = body.visibility ?? invitation.visibility ?? Visibility.PUBLIC;
+
   const updated = await prisma.invitation.update({
     where: { id },
     data: {
       status: InvitationStatus.PUBLISHED,
-      visibility: Visibility.PUBLIC,
+      visibility,
       publishedAt: new Date(),
     },
   });

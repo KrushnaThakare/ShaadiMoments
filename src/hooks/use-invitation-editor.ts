@@ -2,6 +2,7 @@
 
 import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
 import { payloadFromDocument } from "@/lib/invitation/db-mapper";
+import type { Visibility } from "@prisma/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
@@ -9,6 +10,8 @@ export type SaveStatus = "idle" | "saving" | "saved" | "error";
 interface UseInvitationEditorOptions {
   invitationId: string;
   initialTitle: string;
+  initialSlug: string;
+  initialVisibility: Visibility;
   initialDocument: InvitationDocument;
   initialEvents: EditorEventItem[];
   initialStatus: string;
@@ -17,11 +20,15 @@ interface UseInvitationEditorOptions {
 export function useInvitationEditor({
   invitationId,
   initialTitle,
+  initialSlug,
+  initialVisibility,
   initialDocument,
   initialEvents,
   initialStatus,
 }: UseInvitationEditorOptions) {
   const [title, setTitle] = useState(initialTitle);
+  const [slug, setSlug] = useState(initialSlug);
+  const [visibility, setVisibility] = useState<Visibility>(initialVisibility);
   const [document, setDocument] = useState<InvitationDocument>(initialDocument);
   const [events, setEvents] = useState<EditorEventItem[]>(initialEvents);
   const [status, setStatus] = useState(initialStatus);
@@ -96,14 +103,38 @@ export function useInvitationEditor({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
+  const savePrivacy = useCallback(
+    async (opts: {
+      slug?: string;
+      visibility?: Visibility;
+      accessPassword?: string;
+      clearAccessPassword?: boolean;
+    }) => {
+      const res = await fetch(`/api/invitations/${invitationId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(opts),
+      });
+      if (!res.ok) return false;
+      if (opts.slug) setSlug(opts.slug);
+      if (opts.visibility) setVisibility(opts.visibility);
+      return true;
+    },
+    [invitationId],
+  );
+
   const publish = useCallback(async () => {
     if (dirty) await saveNow();
-    const res = await fetch(`/api/invitations/${invitationId}/publish`, { method: "POST" });
+    const res = await fetch(`/api/invitations/${invitationId}/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visibility }),
+    });
     if (!res.ok) return null;
     const data = (await res.json()) as { publicUrl: string; status: string };
     setStatus(data.status);
     return data.publicUrl;
-  }, [dirty, invitationId, saveNow]);
+  }, [dirty, invitationId, saveNow, visibility]);
 
   const unpublish = useCallback(async () => {
     const res = await fetch(`/api/invitations/${invitationId}/unpublish`, { method: "POST" });
@@ -147,6 +178,10 @@ export function useInvitationEditor({
   return {
     title,
     setTitle,
+    slug,
+    setSlug,
+    visibility,
+    setVisibility,
     document,
     setDocument,
     events,
@@ -156,6 +191,7 @@ export function useInvitationEditor({
     dirty,
     lastSavedAt,
     saveNow,
+    savePrivacy,
     publish,
     unpublish,
     refreshEvents,
