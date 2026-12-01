@@ -32,6 +32,12 @@ Prisma reads **`.env`**; Next.js loads **`.env.local`**. Keep `DATABASE_URL` and
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Deploy (Netlify / Render)
+
+- **Render (app + Postgres):** use [`render.yaml`](./render.yaml) → Render Dashboard → New Blueprint.
+- **Netlify:** use [`netlify.toml`](./netlify.toml) + set `DATABASE_URL` (Neon/Supabase/your old Postgres).
+- Details: [DEPLOYMENT.md](./DEPLOYMENT.md)
+
 ## Documentation
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md)
