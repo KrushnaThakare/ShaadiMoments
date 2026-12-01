@@ -14,6 +14,7 @@ const patchSchema = z.object({
   startTime: z.string().max(20).optional().nullable(),
   venueName: z.string().max(200).optional().nullable(),
   address: z.string().max(500).optional().nullable(),
+  mapsUrl: z.string().url().max(500).optional().nullable().or(z.literal("")),
   visible: z.boolean().optional(),
 });
 
@@ -54,6 +55,12 @@ export async function PATCH(request: Request, { params }: RouteParams) {
       startTime: data.startTime === undefined ? undefined : data.startTime,
       venueName: data.venueName === undefined ? undefined : data.venueName,
       address: data.address === undefined ? undefined : data.address,
+      mapsUrl:
+        data.mapsUrl === undefined
+          ? undefined
+          : data.mapsUrl?.trim()
+            ? data.mapsUrl.trim()
+            : null,
       visible: data.visible ?? undefined,
     },
   });

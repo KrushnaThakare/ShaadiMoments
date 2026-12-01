@@ -14,6 +14,7 @@ const eventSchema = z.object({
   startTime: z.string().max(20).optional().nullable(),
   venueName: z.string().max(200).optional().nullable(),
   address: z.string().max(500).optional().nullable(),
+  mapsUrl: z.string().url().max(500).optional().nullable().or(z.literal("")),
   visible: z.boolean().optional(),
 });
 
@@ -70,6 +71,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       startTime: data.startTime ?? null,
       venueName: data.venueName ?? null,
       address: data.address ?? null,
+      mapsUrl: data.mapsUrl?.trim() || null,
       visible: data.visible ?? true,
       sortOrder: count,
     },

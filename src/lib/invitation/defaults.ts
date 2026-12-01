@@ -26,12 +26,14 @@ export const defaultInvitationDocument: InvitationDocument = {
   opening: {
     enabled: true,
     style: "envelope",
+    entranceEffect: "fade",
     durationMs: 2800,
     openingText: "You are invited",
     allowSkip: true,
   },
   settings: {
     rsvpEnabled: true,
+    showCountdown: true,
     templateSlug: "maharani-gold",
   },
 };

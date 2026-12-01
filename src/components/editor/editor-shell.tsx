@@ -1,6 +1,8 @@
 "use client";
 
+import { FontFamilySelect } from "@/components/editor/font-family-select";
 import { EventsPanel } from "@/components/editor/events-panel";
+import { GoogleFontsLoader } from "@/components/invitation/google-fonts-loader";
 import { MediaPanel } from "@/components/editor/media-panel";
 import { SharePanel } from "@/components/editor/share-panel";
 import { EditorField } from "@/components/editor/editor-field";
@@ -87,6 +89,10 @@ export function EditorShell({
 
   function patchSettings(partial: Partial<InvitationDocument["settings"]>) {
     setDocument((d) => ({ ...d, settings: { ...d.settings, ...partial } }));
+  }
+
+  function patchWedding(partial: Partial<InvitationDocument["wedding"]>) {
+    setDocument((d) => ({ ...d, wedding: { ...d.wedding, ...partial } }));
   }
 
   async function onPublish() {
@@ -181,6 +187,11 @@ export function EditorShell({
               onClick={() => setPreviewMode("mobile")}
             />
           </div>
+          <GoogleFontsLoader
+            families={[doc.design.headingFont, doc.design.bodyFont, doc.design.decorativeFont].filter(
+              Boolean,
+            ) as string[]}
+          />
           <div
             className={`mx-auto w-full overflow-auto rounded-xl border border-champagne bg-white ${
               previewMode === "mobile" ? "max-w-sm" : "max-w-3xl"
@@ -224,6 +235,29 @@ export function EditorShell({
                 onChange={(v) => patchCouple("loveStory", v)}
                 multiline
               />
+              <label className="block text-xs font-medium text-muted">Wedding date (countdown)</label>
+              <input
+                type="datetime-local"
+                value={
+                  doc.wedding.weddingDateIso
+                    ? doc.wedding.weddingDateIso.slice(0, 16)
+                    : ""
+                }
+                onChange={(e) =>
+                  patchWedding({
+                    weddingDateIso: e.target.value ? new Date(e.target.value).toISOString() : undefined,
+                  })
+                }
+                className="w-full rounded-lg border border-champagne px-2 py-1.5 text-sm"
+              />
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={doc.settings.showCountdown !== false}
+                  onChange={(e) => patchSettings({ showCountdown: e.target.checked })}
+                />
+                Show countdown on live invite
+              </label>
             </PanelFields>
           ) : null}
 
@@ -295,16 +329,36 @@ export function EditorShell({
                   </button>
                 ))}
               </div>
-              <EditorField
+              <FontFamilySelect
                 label="Heading font"
                 value={doc.design.headingFont}
                 onChange={(v) => patchDesign({ headingFont: v })}
               />
-              <EditorField
+              <FontFamilySelect
                 label="Body font"
                 value={doc.design.bodyFont}
                 onChange={(v) => patchDesign({ bodyFont: v })}
               />
+              <p className="text-xs text-muted">Custom colors</p>
+              {(
+                [
+                  ["Background", "backgroundColor"],
+                  ["Heading", "headingColor"],
+                  ["Body text", "bodyColor"],
+                  ["Accent", "accentColor"],
+                  ["Button", "buttonColor"],
+                ] as const
+              ).map(([label, key]) => (
+                <label key={key} className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-muted">{label}</span>
+                  <input
+                    type="color"
+                    value={doc.design[key]}
+                    onChange={(e) => patchDesign({ [key]: e.target.value })}
+                    className="h-8 w-12 cursor-pointer rounded border border-champagne"
+                  />
+                </label>
+              ))}
             </div>
           ) : null}
 
@@ -338,7 +392,24 @@ export function EditorShell({
               >
                 <option value="envelope">Animated envelope</option>
                 <option value="cinematic">Cinematic intro</option>
+                <option value="mandala">Mandala (rotating)</option>
+                <option value="curtain">Curtain reveal</option>
                 <option value="direct">Direct invitation</option>
+              </select>
+              <label className="text-xs font-medium text-muted">After “Enter invitation”</label>
+              <select
+                value={doc.opening.entranceEffect ?? "fade"}
+                onChange={(e) =>
+                  patchOpening({
+                    entranceEffect: e.target.value as InvitationDocument["opening"]["entranceEffect"],
+                  })
+                }
+                className="w-full rounded-lg border border-champagne px-2 py-1.5 text-sm"
+              >
+                <option value="fade">Fade in</option>
+                <option value="slide-up">Slide up</option>
+                <option value="zoom-in">Zoom in</option>
+                <option value="none">No animation</option>
               </select>
               <EditorField
                 label="Opening text"

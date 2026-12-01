@@ -1,8 +1,7 @@
 "use client";
 
-import { isLocalInviteImageUrl } from "@/lib/image-url";
+import { InviteImage } from "@/components/invitation/invite-image";
 import type { InvitationMusic } from "@/lib/invitation/types";
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 interface MediaItem {
@@ -33,6 +32,30 @@ export function MediaPanel({ invitationId, music, onMusicChange }: MediaPanelPro
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  async function onAudioUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    const fd = new FormData();
+    fd.set("file", file);
+    fd.set("kind", "audio");
+    const res = await fetch(`/api/invitations/${invitationId}/media`, { method: "POST", body: fd });
+    setUploading(false);
+    e.target.value = "";
+    if (!res.ok) {
+      const data = (await res.json()) as { error?: string };
+      setError(data.error ?? "Audio upload failed");
+      return;
+    }
+    const data = (await res.json()) as { media: { url: string } };
+    onMusicChange({
+      enabled: true,
+      url: data.media.url,
+      title: file.name.replace(/\.[^.]+$/, ""),
+    });
+  }
 
   async function onUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -72,13 +95,12 @@ export function MediaPanel({ invitationId, music, onMusicChange }: MediaPanelPro
       <div className="grid grid-cols-2 gap-2">
         {items.map((item) => (
           <div key={item.id} className="relative overflow-hidden rounded-lg border border-champagne">
-            <Image
+            <InviteImage
               src={item.url}
               alt={item.caption ?? "Upload"}
               width={120}
               height={120}
               className="aspect-square h-auto w-full object-cover"
-              unoptimized={isLocalInviteImageUrl(item.url)}
             />
             <button
               type="button"
@@ -102,6 +124,14 @@ export function MediaPanel({ invitationId, music, onMusicChange }: MediaPanelPro
         />
         Background music on invite
       </label>
+      <input
+        type="file"
+        accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,.mp3,.wav"
+        onChange={(e) => void onAudioUpload(e)}
+        disabled={uploading}
+        className="text-sm"
+      />
+      <p className="text-xs text-muted">Or paste a URL (MP3). Upload uses Cloudinary on production.</p>
       <input
         type="url"
         value={music?.url ?? ""}

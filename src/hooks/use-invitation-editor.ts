@@ -156,6 +156,7 @@ export function useInvitationEditor({
         startTime: string | null;
         venueName: string | null;
         address: string | null;
+        mapsUrl: string | null;
         visible: boolean;
         sortOrder: number;
       }>;
@@ -169,6 +170,7 @@ export function useInvitationEditor({
         startTime: e.startTime,
         venueName: e.venueName,
         address: e.address,
+        mapsUrl: e.mapsUrl,
         visible: e.visible,
         sortOrder: e.sortOrder,
       })),

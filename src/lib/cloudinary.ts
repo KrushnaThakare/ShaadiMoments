@@ -6,6 +6,7 @@ function readEnv(name: string): string | undefined {
 }
 
 export function isCloudinaryConfigured(): boolean {
+  if (readEnv("CLOUDINARY_URL")) return true;
   return Boolean(
     readEnv("CLOUDINARY_CLOUD_NAME") &&
       readEnv("CLOUDINARY_API_KEY") &&
@@ -18,6 +19,10 @@ export function cloudinaryUploadFolder(): string {
 }
 
 export function configureCloudinary(): void {
+  if (readEnv("CLOUDINARY_URL")) {
+    cloudinary.config(true);
+    return;
+  }
   cloudinary.config({
     cloud_name: readEnv("CLOUDINARY_CLOUD_NAME"),
     api_key: readEnv("CLOUDINARY_API_KEY"),
@@ -57,10 +62,44 @@ export async function uploadImageToCloudinary(
   };
 }
 
-export async function deleteCloudinaryImage(publicId: string): Promise<void> {
+export async function uploadAudioToCloudinary(
+  invitationId: string,
+  file: File,
+  buffer: Buffer,
+): Promise<CloudinaryUploadResult> {
+  if (!isCloudinaryConfigured()) {
+    throw new Error("Cloudinary is not configured");
+  }
+  configureCloudinary();
+
+  const folder = `${cloudinaryUploadFolder()}/${invitationId}/audio`;
+  const dataUri = `data:${file.type || "audio/mpeg"};base64,${buffer.toString("base64")}`;
+
+  const result = await cloudinary.uploader.upload(dataUri, {
+    folder,
+    resource_type: "video",
+    overwrite: false,
+    unique_filename: true,
+  });
+
+  return {
+    url: result.secure_url,
+    publicId: result.public_id,
+  };
+}
+
+export async function deleteCloudinaryAsset(
+  publicId: string,
+  resourceType: "image" | "video" = "image",
+): Promise<void> {
   if (!isCloudinaryConfigured()) return;
   configureCloudinary();
-  await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
+  await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+}
+
+/** @deprecated use deleteCloudinaryAsset */
+export async function deleteCloudinaryImage(publicId: string): Promise<void> {
+  await deleteCloudinaryAsset(publicId, "image");
 }
 
 export function cloudinaryPublicIdFromMetadata(metadata: unknown): string | null {
