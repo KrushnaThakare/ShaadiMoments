@@ -5,7 +5,7 @@
 # https://docs.netlify.com/frameworks/next-js/overview/
 
 [build]
-  command = "npx prisma generate && npx prisma migrate deploy && npm run build"
+  command = "npm ci --include=dev && npx prisma migrate deploy && npm run build"
   publish = ".next"
 
 [build.environment]
