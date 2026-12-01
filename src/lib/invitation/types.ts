@@ -36,6 +36,8 @@ export interface InvitationFamily {
 }
 
 export interface InvitationWedding {
+  /** ISO datetime for countdown (e.g. 2026-02-14T18:00:00.000Z) */
+  weddingDateIso?: string;
   weddingTime?: string;
   timezone?: string;
   location?: string;
@@ -46,7 +48,9 @@ export interface InvitationWedding {
 
 export interface InvitationOpening {
   enabled: boolean;
-  style: "envelope" | "cinematic" | "direct";
+  style: "envelope" | "cinematic" | "direct" | "mandala" | "curtain";
+  /** Motion when guest enters the main invitation */
+  entranceEffect?: "fade" | "slide-up" | "zoom-in" | "none";
   durationMs?: number;
   openingText?: string;
   allowSkip?: boolean;
@@ -60,6 +64,7 @@ export interface InvitationMusic {
 
 export interface InvitationSettings {
   templateSlug?: string;
+  showCountdown?: boolean;
   rsvpEnabled?: boolean;
   requireEmail?: boolean;
   collectPhone?: boolean;
@@ -99,6 +104,7 @@ export interface EditorEventItem {
   startTime: string | null;
   venueName: string | null;
   address: string | null;
+  mapsUrl: string | null;
   visible: boolean;
   sortOrder: number;
 }

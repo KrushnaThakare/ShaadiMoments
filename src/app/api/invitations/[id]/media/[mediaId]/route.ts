@@ -1,8 +1,5 @@
 import { auth } from "@/auth";
-import {
-  cloudinaryPublicIdFromMetadata,
-  deleteCloudinaryImage,
-} from "@/lib/cloudinary";
+import { cloudinaryPublicIdFromMetadata, deleteCloudinaryAsset } from "@/lib/cloudinary";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
@@ -29,9 +26,13 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
   if (!media) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const publicId = cloudinaryPublicIdFromMetadata(media.metadata);
+  const resourceType =
+    (media.metadata as { resourceType?: string } | null)?.resourceType === "video"
+      ? "video"
+      : "image";
   if (publicId) {
     try {
-      await deleteCloudinaryImage(publicId);
+      await deleteCloudinaryAsset(publicId, resourceType);
     } catch (error) {
       console.error("cloudinary delete", error);
     }

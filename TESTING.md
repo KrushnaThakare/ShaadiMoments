@@ -39,6 +39,17 @@ npm run build
 | Public RSVP | Row in `RsvpResponse`; duplicate email 409 |
 | Visibility UNLISTED | Page loads; `robots` noindex |
 
+## Phase 6 experience (manual)
+
+| Test | Expected |
+|------|----------|
+| Font picker | Hindi/Marathi/English fonts render on invite |
+| Gallery | Cloudinary or local images visible |
+| Audio upload | MP3 plays after tap on live invite |
+| Opening | Mandala/curtain/envelope + entrance animation |
+| Countdown | Set datetime in Couple panel; blocks appear |
+| Event maps | Google Maps link opens |
+
 ## Phase 5 (manual)
 
 | Test | Expected |

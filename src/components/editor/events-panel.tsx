@@ -5,6 +5,7 @@ import type { EditorEventItem } from "@/lib/invitation/types";
 import { useState } from "react";
 
 const CATEGORIES = [
+  "Engagement",
   "Mehendi",
   "Haldi",
   "Sangeet",
@@ -23,6 +24,7 @@ export function EventsPanel({ invitationId, events, onRefresh }: EventsPanelProp
   const [name, setName] = useState("");
   const [category, setCategory] = useState("Wedding Ceremony");
   const [venueName, setVenueName] = useState("");
+  const [mapsUrl, setMapsUrl] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function addEvent() {
@@ -31,10 +33,16 @@ export function EventsPanel({ invitationId, events, onRefresh }: EventsPanelProp
     await fetch(`/api/invitations/${invitationId}/events`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, category, venueName: venueName || null }),
+      body: JSON.stringify({
+        name,
+        category,
+        venueName: venueName || null,
+        mapsUrl: mapsUrl || null,
+      }),
     });
     setName("");
     setVenueName("");
+    setMapsUrl("");
     setLoading(false);
     await onRefresh();
   }
@@ -90,6 +98,12 @@ export function EventsPanel({ invitationId, events, onRefresh }: EventsPanelProp
           placeholder="Venue name"
           value={venueName}
           onChange={(e) => setVenueName(e.target.value)}
+          className="w-full rounded-lg border border-champagne px-2 py-1.5 text-sm"
+        />
+        <input
+          placeholder="Google Maps link (optional)"
+          value={mapsUrl}
+          onChange={(e) => setMapsUrl(e.target.value)}
           className="w-full rounded-lg border border-champagne px-2 py-1.5 text-sm"
         />
         <Button type="button" size="sm" onClick={addEvent} disabled={loading}>

@@ -40,6 +40,7 @@ export function eventToEditorItem(e: InvitationEvent): EditorEventItem {
     startTime: e.startTime,
     venueName: e.venueName,
     address: e.address,
+    mapsUrl: e.mapsUrl,
     visible: e.visible,
     sortOrder: e.sortOrder,
   };
