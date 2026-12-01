@@ -50,6 +50,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - [AI_INTEGRATION.md](./AI_INTEGRATION.md)
 - [PAYMENT_INTEGRATION.md](./PAYMENT_INTEGRATION.md)
 - [docs/AUDIT.md](./docs/AUDIT.md)
+- [docs/STORAGE.md](./docs/STORAGE.md) — Cloudinary for invitation photos
 
 ## License
 

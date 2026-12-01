@@ -1,4 +1,5 @@
 import type { EditorEventItem, GalleryImage, InvitationDocument } from "@/lib/invitation/types";
+import { isLocalInviteImageUrl } from "@/lib/image-url";
 import Image from "next/image";
 
 interface InvitationRendererProps {
@@ -89,7 +90,7 @@ export function InvitationRenderer({
                   width={240}
                   height={240}
                   className="aspect-square h-auto w-full object-cover"
-                  unoptimized={item.url.startsWith("/invites/")}
+                  unoptimized={isLocalInviteImageUrl(item.url)}
                 />
                 {item.caption ? (
                   <figcaption className="mt-1 text-center text-xs opacity-80">{item.caption}</figcaption>
