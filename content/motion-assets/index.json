@@ -3,7 +3,24 @@
   "categories": [
     { "id": "wedding-elements", "label": "Wedding Elements", "assets": [] },
     { "id": "hearts-romantic", "label": "Hearts & Romantic", "assets": [] },
-    { "id": "sparkles", "label": "Sparkles & Magical", "assets": [] },
+    {
+      "id": "sparkles",
+      "label": "Sparkles & Magical",
+      "assets": [
+        {
+          "id": "sparkle-shimmer-gold",
+          "name": "Golden Shimmer",
+          "categoryId": "sparkles",
+          "format": "lottie",
+          "src": "/assets/lottie/sparkle-shimmer.json",
+          "thumbnail": "/assets/thumbnails/sparkle-shimmer.svg",
+          "durationMs": 3000,
+          "hasAlpha": true,
+          "license": "MIT (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
     { "id": "golden-particles", "label": "Golden Particles", "assets": [] },
     { "id": "rose-petals", "label": "Rose Petals & Flowers", "assets": [] },
     { "id": "butterflies", "label": "Butterflies", "assets": [] },

@@ -33,3 +33,11 @@ export function getReadyAssets(): MotionAssetEntry[] {
     c.assets.filter((a) => a.status === "ready" && a.src),
   );
 }
+
+export function getMotionAssetById(assetId: string): MotionAssetEntry | undefined {
+  for (const cat of listMotionCategories()) {
+    const hit = cat.assets.find((a) => a.id === assetId);
+    if (hit) return hit;
+  }
+  return undefined;
+}

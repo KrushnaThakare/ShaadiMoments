@@ -1,7 +1,8 @@
 "use client";
 
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
-import { sectionsFromCanvas } from "@/lib/invitation/canvas-mapper";
+import { mergeEditorSections } from "@/lib/motion/motion-mapper";
+import type { InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
 import { payloadFromDocument } from "@/lib/invitation/db-mapper";
 import type { Visibility } from "@prisma/client";
@@ -17,6 +18,7 @@ interface UseInvitationEditorOptions {
   initialDocument: InvitationDocument;
   initialEvents: EditorEventItem[];
   initialCanvas: InvitationCanvasLayout;
+  initialMotion: InvitationMotionTimeline;
   initialStatus: string;
 }
 
@@ -28,6 +30,7 @@ export function useInvitationEditor({
   initialDocument,
   initialEvents,
   initialCanvas,
+  initialMotion,
   initialStatus,
 }: UseInvitationEditorOptions) {
   const [title, setTitle] = useState(initialTitle);
@@ -36,6 +39,7 @@ export function useInvitationEditor({
   const [document, setDocument] = useState<InvitationDocument>(initialDocument);
   const [events, setEvents] = useState<EditorEventItem[]>(initialEvents);
   const [canvasLayout, setCanvasLayout] = useState<InvitationCanvasLayout>(initialCanvas);
+  const [motionTimeline, setMotionTimeline] = useState<InvitationMotionTimeline>(initialMotion);
   const [status, setStatus] = useState(initialStatus);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [dirty, setDirty] = useState(false);
@@ -50,12 +54,13 @@ export function useInvitationEditor({
     return {
       title,
       ...payload,
-      sections:
-        document.settings.layoutMode === "canvas"
-          ? sectionsFromCanvas(canvasLayout)
-          : undefined,
+      sections: mergeEditorSections({
+        layoutMode: document.settings.layoutMode,
+        canvas: canvasLayout,
+        motion: motionTimeline,
+      }),
     };
-  }, [canvasLayout, document, title]);
+  }, [canvasLayout, document, motionTimeline, title]);
 
   const saveNow = useCallback(async () => {
     setSaveStatus("saving");
@@ -199,6 +204,8 @@ export function useInvitationEditor({
     setEvents,
     canvasLayout,
     setCanvasLayout,
+    motionTimeline,
+    setMotionTimeline,
     status,
     saveStatus,
     dirty,

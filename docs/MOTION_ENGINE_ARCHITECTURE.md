@@ -129,17 +129,20 @@ Each asset entry: `id`, `name`, `category`, `format`, `src`, `thumbnail`, `durat
 - `docs/MOTION_ENGINE_ARCHITECTURE.md` (this file)
 - `content/motion-assets/index.json` shell (categories, **no fake assets**)
 
-### Wave B — M8a Playback kernel (next PR)
+### Wave B — M8a Playback kernel (shipped — see `docs/PHASE8_MOTION.md`)
 
-- Install GSAP + dotLottie
-- `MotionPreview` component: plays `motionTimeline` on invite preview
-- One **real** bundled Lottie (e.g. subtle sparkle) in registry
-- Editor: “Add motion layer” from registry only
+- GSAP + `lottie-react` v3 in `MotionPreview` / `MotionLottieLayer`
+- One bundled Lottie: Golden Shimmer (`public/assets/lottie/sparkle-shimmer.json`)
+- Editor **Motion** panel: add layer from registry
 
-### Wave C — M8b Asset browser (UI)
+### Wave C — M8b Asset browser (shipped foundation)
 
-- Dark panel: categories, thumbnails, live preview, import slot for admin
-- States: loading, error, `import_required`
+- Dark cinematic library UI in Motion panel
+- Categories; empty slots show **import required** (no fake assets)
+
+### Wave C2 — M8c Timeline (partial)
+
+- Scrubber, layer inspector, duplicate/delete — drag bars next
 
 ### Wave D — M8c Timeline
 

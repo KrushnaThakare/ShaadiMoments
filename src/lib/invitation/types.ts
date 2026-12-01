@@ -64,10 +64,14 @@ export interface InvitationMusic {
 
 export type InvitationLayoutMode = "template" | "canvas";
 
+export type InvitationPlaybackMode = "web" | "motion";
+
 export interface InvitationSettings {
   templateSlug?: string;
   /** When `canvas`, invitation uses movable blocks in `sections` JSON. */
   layoutMode?: InvitationLayoutMode;
+  /** When `motion`, overlay timeline layers play on the invite preview. */
+  playbackMode?: InvitationPlaybackMode;
   showCountdown?: boolean;
   rsvpEnabled?: boolean;
   requireEmail?: boolean;
