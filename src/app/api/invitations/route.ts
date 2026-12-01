@@ -79,7 +79,7 @@ export async function POST(request: Request) {
         family: JSON.parse(JSON.stringify(payload.family)) as Prisma.InputJsonValue,
         wedding: JSON.parse(JSON.stringify(payload.wedding)) as Prisma.InputJsonValue,
         design: JSON.parse(JSON.stringify(payload.design)) as Prisma.InputJsonValue,
-        sections: JSON.parse(JSON.stringify(payload.sections)) as Prisma.InputJsonValue,
+        sections: [],
         opening: JSON.parse(JSON.stringify(payload.opening)) as Prisma.InputJsonValue,
         settings: JSON.parse(JSON.stringify(payload.settings)) as Prisma.InputJsonValue,
       },

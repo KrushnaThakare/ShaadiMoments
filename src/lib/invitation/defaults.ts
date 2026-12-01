@@ -10,13 +10,28 @@ export const defaultInvitationDocument: InvitationDocument = {
     welcomeMessage:
       "Together with their families, they invite you to celebrate their wedding.",
   },
+  family: { showFamily: true },
+  wedding: {},
   design: {
     backgroundColor: "#F8F5EF",
     headingColor: "#6B2637",
     bodyColor: "#29231F",
     accentColor: "#B28B58",
     buttonColor: "#6B2637",
+    borderColor: "#E8DCC8",
     headingFont: "Playfair Display",
     bodyFont: "DM Sans",
+    decorativeFont: "Cormorant Garamond",
+  },
+  opening: {
+    enabled: true,
+    style: "envelope",
+    durationMs: 2800,
+    openingText: "You are invited",
+    allowSkip: true,
+  },
+  settings: {
+    rsvpEnabled: true,
+    templateSlug: "maharani-gold",
   },
 };
