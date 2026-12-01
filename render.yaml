@@ -16,10 +16,12 @@ services:
     runtime: node
     plan: free
     branch: main
-    buildCommand: npm ci && npx prisma migrate deploy && npm run build
+    buildCommand: npm ci --include=dev && npx prisma migrate deploy && npm run build
     startCommand: npm start
     healthCheckPath: /
     envVars:
+      - key: NODE_VERSION
+        value: 20.19.6
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL

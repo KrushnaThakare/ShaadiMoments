@@ -59,11 +59,13 @@ See `ENVIRONMENT.md` and `docker-compose.yml`.
 ## Build commands (reference)
 
 ```bash
-npm ci
+npm ci --include=dev   # Tailwind/PostCSS live in dependencies; dev types for lint only
 npx prisma migrate deploy   # production
 npm run build
 npm start
 ```
+
+On Render, `NODE_ENV=production` during build would omit devDependencies if you only use `npm ci`; the repo uses `npm ci --include=dev` in `render.yaml` and ships `@tailwindcss/postcss` + `tailwindcss` in **dependencies** so production builds always find PostCSS.
 
 ## Checklist
 
