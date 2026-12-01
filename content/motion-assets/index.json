@@ -1,21 +1,38 @@
 {
-  "version": 1,
+  "version": 2,
+  "qualityTier": "cinematic",
   "categories": [
-    { "id": "wedding-elements", "label": "Wedding Elements", "assets": [] },
+    {
+      "id": "wedding-elements",
+      "label": "Wedding Elements",
+      "assets": [
+        {
+          "id": "wedding-rings-line-art",
+          "name": "Interlocked Rings (line art)",
+          "categoryId": "wedding-elements",
+          "format": "gsap-preset",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 6000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
     {
       "id": "hearts-romantic",
       "label": "Hearts & Romantic",
       "assets": [
         {
-          "id": "heart-pulse-rose",
-          "name": "Rose Heart Pulse",
+          "id": "romantic-bokeh-rose",
+          "name": "Romantic Rose Bokeh",
           "categoryId": "hearts-romantic",
-          "format": "lottie",
-          "src": "/assets/lottie/heart-pulse.json",
-          "thumbnail": "/assets/thumbnails/heart-pulse.svg",
-          "durationMs": 2000,
+          "format": "webm",
+          "src": "/assets/overlays/romantic-bokeh-rose.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 7000,
           "hasAlpha": true,
-          "license": "MIT (bundled)",
+          "license": "Shaadi Moments (bundled)",
           "status": "ready"
         }
       ]
@@ -25,15 +42,15 @@
       "label": "Sparkles & Magical",
       "assets": [
         {
-          "id": "sparkle-shimmer-gold",
-          "name": "Golden Shimmer",
+          "id": "micro-glitter-field",
+          "name": "Micro Glitter Field",
           "categoryId": "sparkles",
-          "format": "lottie",
-          "src": "/assets/lottie/sparkle-shimmer.json",
-          "thumbnail": "/assets/thumbnails/sparkle-shimmer.svg",
-          "durationMs": 3000,
+          "format": "webm",
+          "src": "/assets/overlays/micro-glitter-field.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 6000,
           "hasAlpha": true,
-          "license": "MIT (bundled)",
+          "license": "Shaadi Moments (bundled)",
           "status": "ready"
         }
       ]
@@ -43,28 +60,274 @@
       "label": "Golden Particles",
       "assets": [
         {
-          "id": "golden-dust-webm",
-          "name": "Golden Dust (WebM)",
+          "id": "bokeh-gold-cinematic",
+          "name": "Cinematic Gold Bokeh",
           "categoryId": "golden-particles",
           "format": "webm",
-          "src": "/assets/overlays/golden-dust.webm",
-          "thumbnail": "/assets/thumbnails/golden-dust.svg",
-          "durationMs": 4000,
+          "src": "/assets/overlays/bokeh-gold-cinematic.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 8000,
           "hasAlpha": true,
-          "license": "MIT (bundled)",
+          "license": "Shaadi Moments (bundled)",
           "status": "ready"
         }
       ]
     },
-    { "id": "rose-petals", "label": "Rose Petals & Flowers", "assets": [] },
-    { "id": "butterflies", "label": "Butterflies", "assets": [] },
-    { "id": "cinematic-light", "label": "Cinematic Light", "assets": [] },
-    { "id": "curtains-reveals", "label": "Curtains & Reveals", "assets": [] },
-    { "id": "frames-borders", "label": "Frames & Borders", "assets": [] },
-    { "id": "fireworks", "label": "Celebration & Fireworks", "assets": [] },
-    { "id": "typography-motion", "label": "Typography Animations", "assets": [] },
-    { "id": "transitions", "label": "Premium Transitions", "assets": [] },
-    { "id": "animated-backgrounds", "label": "Animated Backgrounds", "assets": [] }
+    {
+      "id": "rose-petals",
+      "label": "Rose Petals & Flowers",
+      "assets": [
+        {
+          "id": "rose-petal-drift",
+          "name": "Petal Drift",
+          "categoryId": "rose-petals",
+          "format": "webm",
+          "src": "/assets/overlays/rose-petal-drift.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 10000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "butterflies",
+      "label": "Butterflies",
+      "assets": [
+        {
+          "id": "butterfly-dust-motes",
+          "name": "Soft Wing Motes",
+          "categoryId": "butterflies",
+          "format": "webm",
+          "src": "/assets/overlays/butterfly-dust-motes.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 8000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "cinematic-light",
+      "label": "Cinematic Light",
+      "assets": [
+        {
+          "id": "warm-light-leak",
+          "name": "Warm Light Leak",
+          "categoryId": "cinematic-light",
+          "format": "webm",
+          "src": "/assets/overlays/warm-light-leak.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 5000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "cool-light-leak",
+          "name": "Cool Light Leak",
+          "categoryId": "cinematic-light",
+          "format": "webm",
+          "src": "/assets/overlays/cool-light-leak.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 5000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "anamorphic-streak",
+          "name": "Anamorphic Streak",
+          "categoryId": "cinematic-light",
+          "format": "webm",
+          "src": "/assets/overlays/anamorphic-streak.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 4000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "soft-lens-flare",
+          "name": "Soft Lens Flare",
+          "categoryId": "cinematic-light",
+          "format": "webm",
+          "src": "/assets/overlays/soft-lens-flare.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 5000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "film-grain-fine",
+          "name": "Fine Film Grain",
+          "categoryId": "cinematic-light",
+          "format": "webm",
+          "src": "/assets/overlays/film-grain-fine.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 6000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "vignette-cinematic",
+          "name": "Cinematic Vignette",
+          "categoryId": "cinematic-light",
+          "format": "webm",
+          "src": "/assets/overlays/vignette-cinematic.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 6000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "curtains-reveals",
+      "label": "Curtains & Reveals",
+      "assets": [
+        {
+          "id": "curtain-reveal-left",
+          "name": "Reveal Sweep (L)",
+          "categoryId": "curtains-reveals",
+          "format": "webm",
+          "src": "/assets/overlays/curtain-reveal-left.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 2500,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "curtain-reveal-right",
+          "name": "Reveal Sweep (R)",
+          "categoryId": "curtains-reveals",
+          "format": "webm",
+          "src": "/assets/overlays/curtain-reveal-right.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 2500,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "frames-borders",
+      "label": "Wedding Frames & Borders",
+      "assets": [
+        {
+          "id": "frame-ornate-gold",
+          "name": "Ornate Gold Frame",
+          "categoryId": "frames-borders",
+          "format": "gsap-preset",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 8000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "vignette-breathe",
+          "name": "Breathing Vignette",
+          "categoryId": "frames-borders",
+          "format": "gsap-preset",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 8000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "fireworks",
+      "label": "Celebration & Fireworks",
+      "assets": [
+        {
+          "id": "celebration-soft-bloom",
+          "name": "Soft Celebration Bloom",
+          "categoryId": "fireworks",
+          "format": "webm",
+          "src": "/assets/overlays/celebration-soft-bloom.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 6000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "typography-motion",
+      "label": "Typography Animations",
+      "assets": [
+        {
+          "id": "typography-shimmer-band",
+          "name": "Title Shimmer Band",
+          "categoryId": "typography-motion",
+          "format": "gsap-preset",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 4000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "transitions",
+      "label": "Premium Transitions",
+      "assets": [
+        {
+          "id": "transition-light-sweep",
+          "name": "Light Sweep Transition",
+          "categoryId": "transitions",
+          "format": "webm",
+          "src": "/assets/overlays/transition-light-sweep.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 2000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        },
+        {
+          "id": "transition-flash-dissolve",
+          "name": "Flash Dissolve",
+          "categoryId": "transitions",
+          "format": "webm",
+          "src": "/assets/overlays/transition-flash-dissolve.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 1200,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "id": "animated-backgrounds",
+      "label": "Animated Backgrounds",
+      "assets": [
+        {
+          "id": "bg-amber-gradient-drift",
+          "name": "Amber Gradient Drift",
+          "categoryId": "animated-backgrounds",
+          "format": "webm",
+          "src": "/assets/overlays/bg-amber-gradient-drift.webm",
+          "thumbnail": "/assets/thumbnails/cinematic-card.svg",
+          "durationMs": 10000,
+          "hasAlpha": true,
+          "license": "Shaadi Moments (bundled)",
+          "status": "ready"
+        }
+      ]
+    }
   ],
-  "note": "Assets are added with metadata and files under public/assets/. Empty categories mean import_required — the UI must not show fake previews."
+  "note": "Cinematic tier: 720x1280 WebM VP9 alpha + GSAP presets."
 }

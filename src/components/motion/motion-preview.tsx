@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionGsapSceneLayer } from "@/components/motion/motion-gsap-scene-layer";
 import { MotionLottieLayer } from "@/components/motion/motion-lottie-layer";
 import { MotionWebmLayer } from "@/components/motion/motion-webm-layer";
 import { motionAspectClass } from "@/lib/motion/aspect-ratio";
@@ -46,7 +47,6 @@ function MotionOverlay({
       {[...timeline.layers]
         .sort((a, b) => a.zIndex - b.zIndex)
         .map((layer) => {
-          const patch = (partial: Partial<MotionLayer>) => onLayerPatch?.(layer.id, partial);
           const common = {
             layer,
             timeMs,
@@ -54,12 +54,13 @@ function MotionOverlay({
             selected: selectedLayerId === layer.id,
             stageRef,
             onSelect: () => onSelectLayer?.(layer.id),
-            onLayerPatch: patch,
+            onPositionChange: (x: number, y: number) => onLayerPatch?.(layer.id, { x, y }),
+            onLayerPatch: (partial: Partial<MotionLayer>) => onLayerPatch?.(layer.id, partial),
           };
 
           if (layer.kind === "webm") return <MotionWebmLayer key={layer.id} {...common} />;
-          if (layer.kind === "lottie")
-            return <MotionLottieLayer key={layer.id} {...common} fps={timeline.fps} />;
+          if (layer.kind === "gsap-scene") return <MotionGsapSceneLayer key={layer.id} {...common} />;
+          if (layer.kind === "lottie") return <MotionLottieLayer key={layer.id} {...common} fps={timeline.fps} />;
           return null;
         })}
     </div>
@@ -85,7 +86,6 @@ export const MotionPreview = forwardRef<HTMLDivElement, MotionPreviewProps>(func
   const shouldRun = timeline.enabled && timeline.layers.some((l) => !l.hidden);
   const internal = useMotionPlayback(timeline.durationMs, autoPlay && scrubTimeMs === undefined && !editing);
   const timeMs = scrubTimeMs !== undefined ? scrubTimeMs : internal.timeMs;
-
   const aspectClass = motionAspectClass(timeline.aspectRatio);
 
   const setRefs = (el: HTMLDivElement | null) => {

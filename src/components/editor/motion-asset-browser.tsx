@@ -6,6 +6,7 @@ import {
   type MotionAssetCategory,
   type MotionAssetEntry,
 } from "@/lib/motion/asset-registry";
+import { MotionAssetLivePreview } from "@/components/editor/motion-asset-live-preview";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 
@@ -15,7 +16,7 @@ interface MotionAssetBrowserProps {
 
 export function MotionAssetBrowser({ onAdd }: MotionAssetBrowserProps) {
   const categories = listMotionCategories();
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "sparkles");
+  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "cinematic-light");
   const [previewId, setPreviewId] = useState<string | null>(null);
 
   const assetsInCategory = useMemo(() => {
@@ -31,7 +32,8 @@ export function MotionAssetBrowser({ onAdd }: MotionAssetBrowserProps) {
   return (
     <div className="space-y-3 rounded-xl bg-charcoal p-3 text-champagne">
       <p className="text-[11px] uppercase tracking-wide text-champagne/70">Motion library</p>
-      <h3 className="heading-display text-lg text-gold">Wedding motion packs</h3>
+      <h3 className="heading-display text-lg text-gold">Cinematic motion library</h3>
+      <p className="text-[10px] text-champagne/60">13 categories · WebM overlays &amp; GSAP scenes (product tier)</p>
 
       <MotionCategoryRow activeId={categoryId} onChange={setCategoryId} categories={categories} />
 
@@ -46,27 +48,20 @@ export function MotionAssetBrowser({ onAdd }: MotionAssetBrowserProps) {
             selected={previewId === asset.id}
             onSelect={() => setPreviewId(asset.id)}
             onAdd={() => {
-              if (asset.status === "ready" && asset.src) onAdd(asset);
+              if (asset.status === "ready" && (asset.src || asset.format === "gsap-preset")) onAdd(asset);
             }}
           />
         ))}
       </div>
 
-      {previewAsset?.status === "ready" && previewAsset.src ? (
+      {previewAsset?.status === "ready" ? (
         <div className="rounded-lg border border-champagne/20 bg-black/40 p-2">
           <p className="mb-1 text-xs text-champagne/80">Live preview</p>
-          <div className="relative mx-auto aspect-square w-32">
-            {previewAsset.thumbnail ? (
-              <Image
-                src={previewAsset.thumbnail}
-                alt=""
-                fill
-                className="object-contain"
-                unoptimized
-              />
-            ) : null}
+          <div className="relative mx-auto aspect-[9/16] w-full max-w-[140px] overflow-hidden bg-black">
+            <MotionAssetLivePreview asset={previewAsset} />
           </div>
           <p className="mt-1 text-center text-xs text-gold">{previewAsset.name}</p>
+          <p className="text-center text-[9px] uppercase text-champagne/50">{previewAsset.format}</p>
         </div>
       ) : null}
     </div>
@@ -110,7 +105,7 @@ function MotionAssetCard(props: {
   onAdd: () => void;
 }) {
   const { asset } = props;
-  const ready = asset.status === "ready" && !!asset.src;
+  const ready = asset.status === "ready" && (!!asset.src || asset.format === "gsap-preset");
 
   return (
     <div
