@@ -6,8 +6,11 @@ import { FontFamilySelect } from "@/components/editor/font-family-select";
 import { EventsPanel } from "@/components/editor/events-panel";
 import { defaultCanvasLayout } from "@/lib/invitation/canvas-types";
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
+import type { InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import { GoogleFontsLoader } from "@/components/invitation/google-fonts-loader";
 import { MediaPanel } from "@/components/editor/media-panel";
+import { MotionPanel } from "@/components/editor/motion-panel";
+import { MotionPreview } from "@/components/motion/motion-preview";
 import { SharePanel } from "@/components/editor/share-panel";
 import { EditorField } from "@/components/editor/editor-field";
 import { InvitationRenderer } from "@/components/invitation/invitation-renderer";
@@ -28,6 +31,7 @@ const panels = [
   "Events",
   "Design",
   "Opening",
+  "Motion",
   "Media",
   "Share",
   "RSVP",
@@ -43,6 +47,7 @@ interface EditorShellProps {
   initialDocument: InvitationDocument;
   initialEvents: EditorEventItem[];
   initialCanvas: InvitationCanvasLayout;
+  initialMotion: InvitationMotionTimeline;
   initialStatus: string;
 }
 
@@ -54,6 +59,7 @@ export function EditorShell({
   initialDocument,
   initialEvents,
   initialCanvas,
+  initialMotion,
   initialStatus,
 }: EditorShellProps) {
   const router = useRouter();
@@ -61,6 +67,8 @@ export function EditorShell({
   const [selectedCanvasId, setSelectedCanvasId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
   const [publishUrl, setPublishUrl] = useState<string | null>(null);
+  const [motionScrubMs, setMotionScrubMs] = useState(0);
+  const [motionPlaying, setMotionPlaying] = useState(true);
 
   const editor = useInvitationEditor({
     invitationId,
@@ -70,10 +78,21 @@ export function EditorShell({
     initialDocument,
     initialEvents,
     initialCanvas,
+    initialMotion,
     initialStatus,
   });
 
-  const { document: doc, setDocument, events, slug, visibility, canvasLayout, setCanvasLayout } = editor;
+  const {
+    document: doc,
+    setDocument,
+    events,
+    slug,
+    visibility,
+    canvasLayout,
+    setCanvasLayout,
+    motionTimeline,
+    setMotionTimeline,
+  } = editor;
   const canvasMode = doc.settings.layoutMode === "canvas";
 
   function patchCouple<K extends keyof InvitationDocument["couple"]>(
@@ -208,17 +227,23 @@ export function EditorShell({
               previewMode === "mobile" ? "max-w-sm" : "max-w-3xl"
             }`}
           >
-            {canvasMode ? (
-              <CanvasStage
-                layout={canvasLayout}
-                editing
-                selectedId={selectedCanvasId}
-                onSelect={setSelectedCanvasId}
-                onLayoutChange={setCanvasLayout}
-              />
-            ) : (
-              <InvitationRenderer document={doc} events={events} />
-            )}
+            <MotionPreview
+              timeline={motionTimeline}
+              autoPlay={motionPlaying}
+              scrubTimeMs={motionPlaying ? undefined : motionScrubMs}
+            >
+              {canvasMode ? (
+                <CanvasStage
+                  layout={canvasLayout}
+                  editing
+                  selectedId={selectedCanvasId}
+                  onSelect={setSelectedCanvasId}
+                  onLayoutChange={setCanvasLayout}
+                />
+              ) : (
+                <InvitationRenderer document={doc} events={events} />
+              )}
+            </MotionPreview>
           </div>
         </section>
 
@@ -482,6 +507,20 @@ export function EditorShell({
                 onChange={(v) => patchOpening({ openingText: v })}
               />
             </div>
+          ) : null}
+
+          {activePanel === "Motion" ? (
+            <MotionPanel
+              timeline={motionTimeline}
+              onChange={(next) => {
+                setMotionTimeline(next);
+                patchSettings({ playbackMode: next.layers.length > 0 ? "motion" : doc.settings.playbackMode });
+              }}
+              playbackTimeMs={motionScrubMs}
+              onPlaybackTimeChange={setMotionScrubMs}
+              playing={motionPlaying}
+              onPlayingChange={setMotionPlaying}
+            />
           ) : null}
 
           {activePanel === "Media" ? (

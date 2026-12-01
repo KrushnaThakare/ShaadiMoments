@@ -6,6 +6,8 @@ import { MusicControls } from "@/components/invitation/music-controls";
 import { OpeningExperience } from "@/components/invitation/opening-experience";
 import { PublicRsvpForm } from "@/components/invitation/public-rsvp-form";
 import { CanvasStage } from "@/components/canvas/canvas-stage";
+import { MotionPreview } from "@/components/motion/motion-preview";
+import { defaultMotionTimeline, type InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import type { EditorEventItem, GalleryImage, InvitationDocument } from "@/lib/invitation/types";
 import { useState } from "react";
@@ -13,6 +15,7 @@ import { useState } from "react";
 interface PublicInvitationViewProps {
   document: InvitationDocument;
   canvasLayout: InvitationCanvasLayout | null;
+  motionTimeline?: InvitationMotionTimeline | null;
   events: EditorEventItem[];
   gallery: GalleryImage[];
   slug: string;
@@ -21,6 +24,7 @@ interface PublicInvitationViewProps {
 export function PublicInvitationView({
   document,
   canvasLayout,
+  motionTimeline,
   events,
   gallery,
   slug,
@@ -61,30 +65,32 @@ export function PublicInvitationView({
         />
       ) : null}
       {showContent ? (
-        <div className={entranceClass}>
-          {useCanvas ? (
-            <p className="sr-only">
-              {document.couple.coupleDisplayName ??
-                `${document.couple.brideName} & ${document.couple.groomName}`}
-            </p>
-          ) : null}
-          {useCanvas && canvasLayout ? (
-            <div className="mx-auto max-w-3xl px-2">
-              <CanvasStage layout={canvasLayout} />
-            </div>
-          ) : null}
-          <InvitationRenderer
-            document={document}
-            events={events}
-            gallery={gallery}
-            showRsvp={false}
-            hideOpeningBanner
-            showHero={!useCanvas}
-          />
-          {document.settings.rsvpEnabled !== false ? (
-            <PublicRsvpForm slug={slug} settings={document.settings} />
-          ) : null}
-        </div>
+        <MotionPreview timeline={motionTimeline ?? defaultMotionTimeline()} autoPlay>
+          <div className={entranceClass}>
+            {useCanvas ? (
+              <p className="sr-only">
+                {document.couple.coupleDisplayName ??
+                  `${document.couple.brideName} & ${document.couple.groomName}`}
+              </p>
+            ) : null}
+            {useCanvas && canvasLayout ? (
+              <div className="mx-auto max-w-3xl px-2">
+                <CanvasStage layout={canvasLayout} />
+              </div>
+            ) : null}
+            <InvitationRenderer
+              document={document}
+              events={events}
+              gallery={gallery}
+              showRsvp={false}
+              hideOpeningBanner
+              showHero={!useCanvas}
+            />
+            {document.settings.rsvpEnabled !== false ? (
+              <PublicRsvpForm slug={slug} settings={document.settings} />
+            ) : null}
+          </div>
+        </MotionPreview>
       ) : null}
       <MusicControls music={document.settings.music} active={showContent} />
     </div>
