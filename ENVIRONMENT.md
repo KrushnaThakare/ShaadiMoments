@@ -43,6 +43,7 @@ You can run **`npm run dev` without migrations** to browse the marketing site; c
 |----------|---------|
 | `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/shaadimoments?schema=public` |
 | `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` |
+| `AUTH_SECRET` | Session signing — `openssl rand -base64 32` (required on Render for login) |
 
 ## Optional (feature-gated)
 

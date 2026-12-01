@@ -17,6 +17,17 @@ npm run build
 | Template detail | Static paths for 12 templates |
 | Custom design POST without DB | Returns 503 with clear message |
 
+## Phase 2 (manual)
+
+| Test | Expected |
+|------|----------|
+| Register new user | 201, auto sign-in, lands on dashboard |
+| Log out / log in | Session restored; `/dashboard` requires login |
+| Create invitation | Row in DB; appears in My Invitations |
+| Delete invitation | Removed for owner only |
+| PATCH profile | Settings saved |
+| Another user's invitation ID | 404 on DELETE/GET |
+
 ## Master prompt journey (TESTS 1–20)
 
-Tracked per phase. Do not mark passed until executed. Phase 2+ covers auth, editor persistence, RSVP, payments, and AI.
+Further tests in later phases (editor persistence, RSVP, payments, AI).

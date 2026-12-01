@@ -32,3 +32,5 @@ services:
         sync: false
       - key: AUTH_TRUST_HOST
         value: "true"
+      - key: AUTH_SECRET
+        sync: false
