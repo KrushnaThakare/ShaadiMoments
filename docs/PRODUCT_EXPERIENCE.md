@@ -35,7 +35,8 @@ We intentionally ship **CSS + Framer Motion** first (lightweight, accessible). *
 |-------|--------|
 | **6a** (this PR) | Fonts, images, audio upload, motion, countdown, event maps, palettes |
 | **6b** | Per-event RSVP icons, email notifications |
-| **7** | Visual canvas: movable text blocks, uploads, textures |
+| **7** (MVP) | Canvas layout: drag text/images, typography inspector — see `docs/PHASE7.md` |
+| **7b** | Resize handles, textures, undo/redo |
 | **8** | Monetization + premium motion packs |
 
 See `TESTING.md` for manual checks after deploy.

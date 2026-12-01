@@ -76,7 +76,12 @@ export async function POST(request: Request, { params }: RouteParams) {
       data: { lastSavedAt: new Date() },
     });
 
-    return NextResponse.json({ ok: true, media });
+    return NextResponse.json({
+      ok: true,
+      media,
+      warning: saved.storageWarning,
+      storage: saved.metadata?.provider ?? "unknown",
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Upload failed";
     return NextResponse.json({ error: message }, { status: 400 });

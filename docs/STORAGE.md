@@ -35,9 +35,19 @@ CLOUDINARY_FOLDER=shaadi-moments/invites
 
 Deletes remove the Cloudinary asset when `metadata.publicId` is stored (new uploads). Old local rows are DB-only delete.
 
+## Troubleshooting “Cloudinary failed”
+
+1. **Render** → Environment → confirm `CLOUDINARY_URL` is the full string `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` (no quotes, no spaces).
+2. Redeploy after changing env vars.
+3. **Local dev:** use `STORAGE_PROVIDER=local` unless you paste real Cloudinary creds in `.env.local`.
+4. If cloud fails but you are not in strict mode, uploads **fall back to local** and the API returns a `warning` (images work until next Render redeploy).
+5. Set `STORAGE_REQUIRE_CLOUDINARY=true` only when you want hard failures (production strict).
+
+Uploads use **streaming** to Cloudinary (not giant base64), up to **10MB** images / **15MB** audio.
+
 ## Limits
 
-- Max file size: **5MB**
+- Max image size: **10MB**
 - Types: JPEG, PNG, WebP, GIF
 
 ## S3

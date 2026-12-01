@@ -44,12 +44,13 @@ export function MediaPanel({ invitationId, music, onMusicChange }: MediaPanelPro
     const res = await fetch(`/api/invitations/${invitationId}/media`, { method: "POST", body: fd });
     setUploading(false);
     e.target.value = "";
+    const data = (await res.json()) as { error?: string; warning?: string; media?: { url: string } };
     if (!res.ok) {
-      const data = (await res.json()) as { error?: string };
       setError(data.error ?? "Audio upload failed");
       return;
     }
-    const data = (await res.json()) as { media: { url: string } };
+    if (data.warning) setError(data.warning);
+    if (!data.media?.url) return;
     onMusicChange({
       enabled: true,
       url: data.media.url,
@@ -68,11 +69,12 @@ export function MediaPanel({ invitationId, music, onMusicChange }: MediaPanelPro
     const res = await fetch(`/api/invitations/${invitationId}/media`, { method: "POST", body: fd });
     setUploading(false);
     e.target.value = "";
+    const data = (await res.json()) as { error?: string; warning?: string };
     if (!res.ok) {
-      const data = (await res.json()) as { error?: string };
       setError(data.error ?? "Upload failed");
       return;
     }
+    if (data.warning) setError(data.warning);
     await refresh();
   }
 
