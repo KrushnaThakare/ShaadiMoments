@@ -1,4 +1,5 @@
 import registry from "@/../content/motion-assets/index.json";
+import { MOTION_ASSET_ALIASES } from "@/lib/motion/asset-aliases";
 
 export type MotionAssetFormat = "lottie" | "webm" | "rive" | "gsap-preset" | "audio";
 
@@ -30,14 +31,21 @@ export function listMotionCategories(): MotionAssetCategory[] {
 
 export function getReadyAssets(): MotionAssetEntry[] {
   return listMotionCategories().flatMap((c) =>
-    c.assets.filter((a) => a.status === "ready" && a.src),
+    c.assets.filter(
+      (a) => a.status === "ready" && (a.src || a.format === "gsap-preset"),
+    ),
   );
 }
 
 export function getMotionAssetById(assetId: string): MotionAssetEntry | undefined {
+  const resolved = MOTION_ASSET_ALIASES[assetId] ?? assetId;
   for (const cat of listMotionCategories()) {
-    const hit = cat.assets.find((a) => a.id === assetId);
+    const hit = cat.assets.find((a) => a.id === resolved);
     if (hit) return hit;
   }
   return undefined;
+}
+
+export function resolveMotionAssetId(assetId: string): string {
+  return MOTION_ASSET_ALIASES[assetId] ?? assetId;
 }

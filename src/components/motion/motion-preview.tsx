@@ -1,6 +1,8 @@
 "use client";
 
+import { MotionGsapSceneLayer } from "@/components/motion/motion-gsap-scene-layer";
 import { MotionLottieLayer } from "@/components/motion/motion-lottie-layer";
+import { MotionWebmLayer } from "@/components/motion/motion-webm-layer";
 import { motionAspectClass } from "@/lib/motion/aspect-ratio";
 import type { InvitationMotionTimeline, MotionLayer } from "@/lib/motion/motion-types";
 import { useMotionPlayback } from "@/lib/motion/use-motion-playback";
@@ -41,25 +43,26 @@ function MotionOverlay({
       className={`absolute inset-0 overflow-hidden ${editing ? "" : "pointer-events-none"}`}
       aria-hidden={!editing}
       onClick={editing ? () => onSelectLayer?.(null) : undefined}
-      onKeyDown={undefined}
     >
       {[...timeline.layers]
         .sort((a, b) => a.zIndex - b.zIndex)
-        .map((layer) =>
-          layer.kind === "lottie" ? (
-            <MotionLottieLayer
-              key={layer.id}
-              layer={layer}
-              timeMs={timeMs}
-              fps={timeline.fps}
-              editing={editing}
-              selected={selectedLayerId === layer.id}
-              stageRef={stageRef}
-              onSelect={() => onSelectLayer?.(layer.id)}
-              onPositionChange={(x, y) => onLayerPatch?.(layer.id, { x, y })}
-            />
-          ) : null,
-        )}
+        .map((layer) => {
+          const common = {
+            layer,
+            timeMs,
+            editing,
+            selected: selectedLayerId === layer.id,
+            stageRef,
+            onSelect: () => onSelectLayer?.(layer.id),
+            onPositionChange: (x: number, y: number) => onLayerPatch?.(layer.id, { x, y }),
+            onLayerPatch: (partial: Partial<MotionLayer>) => onLayerPatch?.(layer.id, partial),
+          };
+
+          if (layer.kind === "webm") return <MotionWebmLayer key={layer.id} {...common} />;
+          if (layer.kind === "gsap-scene") return <MotionGsapSceneLayer key={layer.id} {...common} />;
+          if (layer.kind === "lottie") return <MotionLottieLayer key={layer.id} {...common} fps={timeline.fps} />;
+          return null;
+        })}
     </div>
   );
 }
@@ -80,7 +83,6 @@ export function MotionPreview({
   const shouldRun = timeline.enabled && timeline.layers.some((l) => !l.hidden);
   const internal = useMotionPlayback(timeline.durationMs, autoPlay && scrubTimeMs === undefined && !editing);
   const timeMs = scrubTimeMs !== undefined ? scrubTimeMs : internal.timeMs;
-
   const aspectClass = motionAspectClass(timeline.aspectRatio);
 
   if (frameAspect) {

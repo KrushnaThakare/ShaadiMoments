@@ -46,7 +46,14 @@ export function MotionPanel({
   }
 
   function onAddAsset(asset: MotionAssetEntry) {
-    const kind = asset.format === "lottie" ? "lottie" : asset.format === "webm" ? "webm" : "lottie";
+    const kind =
+      asset.format === "lottie"
+        ? "lottie"
+        : asset.format === "webm"
+          ? "webm"
+          : asset.format === "gsap-preset"
+            ? "gsap-scene"
+            : "webm";
     const layer = newMotionLayer(asset.id, kind);
     layer.endMs = asset.durationMs ?? 5000;
     onChange({

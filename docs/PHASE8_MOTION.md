@@ -21,7 +21,7 @@ Canvas blocks remain `{ "version": 1, "blocks": [...] }` in the same array when 
 ## Editor
 
 1. Open **Motion** in the left nav.
-2. Pick **Sparkles & Magical** → **Golden Shimmer** → **Add to timeline**.
+2. Pick a category (e.g. **Cinematic Light** or **Golden Particles**) → **Add to timeline**.
 3. Save (autosave). Publish and open the live invite — sparkle overlays the invitation during the layer’s time range.
 
 ## Assets
@@ -37,10 +37,9 @@ Canvas blocks remain `{ "version": 1, "blocks": [...] }` in the same array when 
 - Drag timeline bars; edge handles trim start/end
 - Public invite: 9:16 frame when composition format is 9:16 (RSVP below the story)
 
-## Assets
+## Asset library
 
-- Golden Shimmer (`sparkle-shimmer.json`)
-- Rose Heart Pulse (`heart-pulse.json`)
+21 cinematic assets across **all 13 categories** — see `docs/MOTION_ASSET_LIBRARY.md`. Childish star/heart Lotties were removed.
 
 ## Not yet
 
