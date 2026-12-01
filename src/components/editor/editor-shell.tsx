@@ -10,6 +10,7 @@ import type { InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import { GoogleFontsLoader } from "@/components/invitation/google-fonts-loader";
 import { MediaPanel } from "@/components/editor/media-panel";
 import { MotionPanel } from "@/components/editor/motion-panel";
+import { StoryPanel } from "@/components/editor/story-panel";
 import { MotionPreview } from "@/components/motion/motion-preview";
 import { SharePanel } from "@/components/editor/share-panel";
 import { EditorField } from "@/components/editor/editor-field";
@@ -21,6 +22,7 @@ import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types
 import type { Visibility } from "@prisma/client";
 import Link from "next/link";
 import type { MotionLayer } from "@/lib/motion/motion-types";
+import type { InvitationStory } from "@/lib/story/story-types";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -32,6 +34,7 @@ const panels = [
   "Events",
   "Design",
   "Opening",
+  "Story",
   "Motion",
   "Media",
   "Share",
@@ -49,6 +52,7 @@ interface EditorShellProps {
   initialEvents: EditorEventItem[];
   initialCanvas: InvitationCanvasLayout;
   initialMotion: InvitationMotionTimeline;
+  initialStory: InvitationStory;
   initialStatus: string;
 }
 
@@ -61,6 +65,7 @@ export function EditorShell({
   initialEvents,
   initialCanvas,
   initialMotion,
+  initialStory,
   initialStatus,
 }: EditorShellProps) {
   const router = useRouter();
@@ -82,6 +87,7 @@ export function EditorShell({
     initialEvents,
     initialCanvas,
     initialMotion,
+    initialStory,
     initialStatus,
   });
 
@@ -95,6 +101,8 @@ export function EditorShell({
     setCanvasLayout,
     motionTimeline,
     setMotionTimeline,
+    story,
+    setStory,
   } = editor;
   const canvasMode = doc.settings.layoutMode === "canvas";
 
@@ -310,6 +318,32 @@ export function EditorShell({
                 />
                 Canvas layout (movable blocks)
               </label>
+              <hr className="border-champagne/50" />
+              <p className="text-xs font-medium text-burgundy">Guest journey</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="journeyMode"
+                  checked={doc.settings.journeyMode !== "story"}
+                  onChange={() => patchSettings({ journeyMode: "scroll" })}
+                />
+                Single scroll (classic)
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="journeyMode"
+                  checked={doc.settings.journeyMode === "story"}
+                  onChange={() => {
+                    patchSettings({ journeyMode: "story" });
+                    setActivePanel("Story");
+                  }}
+                />
+                Story journey (tap through screens)
+              </label>
+              <p className="text-[10px] text-muted">
+                Story mode uses the <strong>Story</strong> panel. Opening envelope is skipped when story is enabled.
+              </p>
             </div>
           ) : null}
 
@@ -537,6 +571,19 @@ export function EditorShell({
                 onChange={(v) => patchOpening({ openingText: v })}
               />
             </div>
+          ) : null}
+
+          {activePanel === "Story" ? (
+            <StoryPanel
+              story={story}
+              document={doc}
+              invitationId={invitationId}
+              onChange={(next) => {
+                setStory(next);
+                if (next.enabled) patchSettings({ journeyMode: "story" });
+                else if (doc.settings.journeyMode === "story") patchSettings({ journeyMode: "scroll" });
+              }}
+            />
           ) : null}
 
           {activePanel === "Motion" ? (

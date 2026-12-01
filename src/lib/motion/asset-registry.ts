@@ -17,6 +17,9 @@ export interface MotionAssetEntry {
   hasAlpha?: boolean;
   license?: string;
   status: MotionAssetStatus;
+  /** How the WebM composites over the invite (black matte → screen). */
+  blendMode?: "screen" | "normal";
+  notes?: string;
 }
 
 export interface MotionAssetCategory {

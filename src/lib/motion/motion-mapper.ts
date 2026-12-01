@@ -8,12 +8,14 @@ import {
 } from "@/lib/motion/motion-types";
 import { CANVAS_SECTION_VERSION, type InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import type { InvitationLayoutMode } from "@/lib/invitation/types";
+import type { InvitationStory } from "@/lib/story/story-types";
+import { storySectionFromModel } from "@/lib/story/story-mapper";
 
 function clampPercent(n: number): number {
   return Math.min(100, Math.max(0, n));
 }
 
-function normalizeLayer(raw: unknown): MotionLayer | null {
+export function normalizeMotionLayer(raw: unknown): MotionLayer | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const id = typeof o.id === "string" ? o.id : null;
@@ -48,7 +50,7 @@ function normalizeMotionPayload(payload: Record<string, unknown>): InvitationMot
 
   const base = defaultMotionTimeline();
   const layers = Array.isArray(payload.layers)
-    ? payload.layers.map(normalizeLayer).filter((l): l is MotionLayer => l !== null)
+    ? payload.layers.map(normalizeMotionLayer).filter((l): l is MotionLayer => l !== null)
     : [];
 
   const aspect = payload.aspectRatio;
@@ -96,6 +98,7 @@ export function mergeEditorSections(opts: {
   layoutMode: InvitationLayoutMode | undefined;
   canvas: InvitationCanvasLayout;
   motion: InvitationMotionTimeline;
+  story?: InvitationStory;
 }): unknown[] | undefined {
   const parts: unknown[] = [];
 
@@ -105,6 +108,10 @@ export function mergeEditorSections(opts: {
 
   if (opts.motion.layers.length > 0) {
     parts.push(motionSectionFromTimeline(opts.motion));
+  }
+
+  if (opts.story?.enabled && opts.story.scenes.length > 0) {
+    parts.push(storySectionFromModel(opts.story));
   }
 
   return parts.length > 0 ? parts : undefined;

@@ -69,7 +69,8 @@
           "durationMs": 8000,
           "hasAlpha": true,
           "license": "Shaadi Moments (bundled)",
-          "status": "ready"
+          "status": "ready",
+          "blendMode": "screen"
         }
       ]
     },
@@ -79,15 +80,15 @@
       "assets": [
         {
           "id": "rose-petal-drift",
-          "name": "Petal Drift",
+          "name": "Petal Drift (import premium)",
           "categoryId": "rose-petals",
           "format": "webm",
-          "src": "/assets/overlays/rose-petal-drift.webm",
           "thumbnail": "/assets/thumbnails/cinematic-card.svg",
           "durationMs": 10000,
           "hasAlpha": true,
-          "license": "Shaadi Moments (bundled)",
-          "status": "ready"
+          "license": "Import Lottie/WebM pack",
+          "status": "import_required",
+          "notes": "Bundled procedural clip removed — import real petal animation (alpha WebM or Lottie)."
         }
       ]
     },
@@ -97,15 +98,15 @@
       "assets": [
         {
           "id": "butterfly-dust-motes",
-          "name": "Soft Wing Motes",
+          "name": "Butterfly flock (import premium)",
           "categoryId": "butterflies",
           "format": "webm",
-          "src": "/assets/overlays/butterfly-dust-motes.webm",
           "thumbnail": "/assets/thumbnails/cinematic-card.svg",
           "durationMs": 8000,
           "hasAlpha": true,
-          "license": "Shaadi Moments (bundled)",
-          "status": "ready"
+          "license": "Import Lottie/WebM pack",
+          "status": "import_required",
+          "notes": "Previous placeholder was dust motes, not butterflies. Import a real alpha asset."
         }
       ]
     },

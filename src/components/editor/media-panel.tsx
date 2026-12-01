@@ -147,6 +147,36 @@ export function MediaPanel({ invitationId, music, onMusicChange }: MediaPanelPro
         placeholder="Track title (optional)"
         className="w-full rounded-lg border border-champagne px-3 py-2 text-sm"
       />
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={music?.autoplayOnJourney !== false}
+          onChange={(e) =>
+            onMusicChange({
+              ...music,
+              enabled: music?.enabled ?? false,
+              url: music?.url,
+              autoplayOnJourney: e.target.checked,
+            })
+          }
+        />
+        Autoplay when guest enters (after first tap)
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={music?.loop !== false}
+          onChange={(e) =>
+            onMusicChange({
+              ...music,
+              enabled: music?.enabled ?? false,
+              url: music?.url,
+              loop: e.target.checked,
+            })
+          }
+        />
+        Loop for whole visit
+      </label>
     </div>
   );
 }
