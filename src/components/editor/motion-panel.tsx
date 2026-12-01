@@ -2,9 +2,12 @@
 
 import { MotionAssetBrowser } from "@/components/editor/motion-asset-browser";
 import { MotionTimelineTracks } from "@/components/editor/motion-timeline-tracks";
+import { Button } from "@/components/ui/button";
 import type { MotionAssetEntry } from "@/lib/motion/asset-registry";
+import { downloadBlob, exportReelsPreviewWebm } from "@/lib/motion/reels-export";
 import type { MotionAspectRatio } from "@/lib/motion/motion-types";
 import { newMotionLayer, type InvitationMotionTimeline, type MotionLayer } from "@/lib/motion/motion-types";
+import { useRef, useState, type RefObject } from "react";
 
 interface MotionPanelProps {
   timeline: InvitationMotionTimeline;
@@ -15,6 +18,7 @@ interface MotionPanelProps {
   onPlayingChange: (playing: boolean) => void;
   selectedLayerId: string | null;
   onSelectLayer: (id: string | null) => void;
+  previewStageRef: RefObject<HTMLDivElement | null>;
 }
 
 export function MotionPanel({
@@ -26,7 +30,12 @@ export function MotionPanel({
   onPlayingChange,
   selectedLayerId,
   onSelectLayer,
+  previewStageRef,
 }: MotionPanelProps) {
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const exportFps = useRef(24);
   function patchLayer(id: string, partial: Partial<MotionLayer>) {
     onChange({
       ...timeline,
@@ -57,6 +66,36 @@ export function MotionPanel({
     });
     onSelectLayer(layer.id);
     onPlayingChange(false);
+  }
+
+  async function onExportReels() {
+    const stage = previewStageRef.current;
+    if (!stage || timeline.layers.length === 0) {
+      setExportError("Add at least one motion layer and use Reels 9:16 preview.");
+      return;
+    }
+    setExportError(null);
+    setExporting(true);
+    setExportProgress("0%");
+    onPlayingChange(false);
+
+    try {
+      const blob = await exportReelsPreviewWebm({
+        stageEl: stage,
+        durationMs: timeline.durationMs,
+        fps: exportFps.current,
+        setTimeMs: (ms) => onPlaybackTimeChange(ms),
+        onProgress: ({ frame, totalFrames }) => {
+          setExportProgress(`${Math.round((frame / totalFrames) * 100)}%`);
+        },
+      });
+      downloadBlob(blob, `shaadi-reels-${timeline.aspectRatio.replace(":", "x")}.webm`);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "Export failed");
+    } finally {
+      setExporting(false);
+      setExportProgress(null);
+    }
   }
 
   return (
@@ -134,6 +173,24 @@ export function MotionPanel({
         </label>
       </div>
 
+      <div className="rounded-lg border border-champagne/40 bg-burgundy/5 p-3">
+        <p className="text-xs font-semibold text-burgundy">Export (M9 preview)</p>
+        <p className="mt-1 text-[10px] text-muted">
+          Records the current Reels frame (invite + motion layers) to WebM. Use **Reels 9:16** preview
+          for best results; keep composition under 15s for faster export.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          className="mt-2"
+          disabled={exporting || timeline.layers.length === 0}
+          onClick={() => void onExportReels()}
+        >
+          {exporting ? `Exporting ${exportProgress ?? ""}…` : "Download Reels WebM"}
+        </Button>
+        {exportError ? <p className="mt-2 text-xs text-red-800">{exportError}</p> : null}
+      </div>
+
       <MotionAssetBrowser onAdd={onAddAsset} />
 
       {timeline.layers.length > 0 ? (
@@ -162,7 +219,9 @@ function MotionLayerList(props: {
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-burgundy">Layers — drag on preview to move</p>
+      <p className="text-xs font-semibold text-burgundy">
+        Layers — drag to move; top knob rotate; corner scale
+      </p>
       {props.layers.map((layer, index) => (
         <MotionLayerEditor key={layer.id} layer={layer} index={index} {...props} />
       ))}

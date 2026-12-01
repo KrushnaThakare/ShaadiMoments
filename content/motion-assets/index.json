@@ -38,7 +38,24 @@
         }
       ]
     },
-    { "id": "golden-particles", "label": "Golden Particles", "assets": [] },
+    {
+      "id": "golden-particles",
+      "label": "Golden Particles",
+      "assets": [
+        {
+          "id": "golden-dust-webm",
+          "name": "Golden Dust (WebM)",
+          "categoryId": "golden-particles",
+          "format": "webm",
+          "src": "/assets/overlays/golden-dust.webm",
+          "thumbnail": "/assets/thumbnails/golden-dust.svg",
+          "durationMs": 4000,
+          "hasAlpha": true,
+          "license": "MIT (bundled)",
+          "status": "ready"
+        }
+      ]
+    },
     { "id": "rose-petals", "label": "Rose Petals & Flowers", "assets": [] },
     { "id": "butterflies", "label": "Butterflies", "assets": [] },
     { "id": "cinematic-light", "label": "Cinematic Light", "assets": [] },
