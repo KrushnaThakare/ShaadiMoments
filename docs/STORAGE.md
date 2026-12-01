@@ -13,17 +13,26 @@ Render’s web service disk is **ephemeral**. Files written to `public/invites/`
 
 1. Create a free account at [cloudinary.com](https://cloudinary.com).
 2. Dashboard → **API Keys** → copy **Cloud name**, **API Key**, **API Secret**.
-3. Set in **`.env.local`** (Next) and **`.env`** (if you run scripts that need it):
+3. On the **API Keys** page, click **Reveal** / copy on **API Secret** (shown as `********` until you reveal it).
+
+4. Either **one variable** (matches the copy icon on Cloudinary):
+
+```bash
+STORAGE_PROVIDER=cloudinary
+CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUDINARY_CLOUD_NAME
+CLOUDINARY_FOLDER=shaadi-moments/invites
+```
+
+   Or **three variables**:
 
 ```bash
 STORAGE_PROVIDER=cloudinary
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
-CLOUDINARY_FOLDER=shaadi-moments/invites
 ```
 
-4. On **Render**, add the same variables under the web service **Environment** (Blueprint lists them in `render.yaml`).
+5. On **Render**, add these under the web service **Environment** (never commit secrets to git).
 
 ## Behavior
 

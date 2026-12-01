@@ -6,6 +6,7 @@ function readEnv(name: string): string | undefined {
 }
 
 export function isCloudinaryConfigured(): boolean {
+  if (readEnv("CLOUDINARY_URL")) return true;
   return Boolean(
     readEnv("CLOUDINARY_CLOUD_NAME") &&
       readEnv("CLOUDINARY_API_KEY") &&
@@ -18,6 +19,10 @@ export function cloudinaryUploadFolder(): string {
 }
 
 export function configureCloudinary(): void {
+  if (readEnv("CLOUDINARY_URL")) {
+    cloudinary.config(true);
+    return;
+  }
   cloudinary.config({
     cloud_name: readEnv("CLOUDINARY_CLOUD_NAME"),
     api_key: readEnv("CLOUDINARY_API_KEY"),
