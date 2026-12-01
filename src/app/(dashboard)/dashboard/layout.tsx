@@ -1,4 +1,7 @@
+import { auth } from "@/auth";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 const nav = [
@@ -14,15 +17,23 @@ const nav = [
   { href: "/dashboard/support", label: "Support" },
 ];
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+export default async function DashboardLayout({ children }: { children: ReactNode }) {
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/login?callbackUrl=/dashboard");
+  }
+
   return (
     <div className="min-h-screen bg-ivory">
       <header className="border-b border-champagne bg-white/70 px-4 py-4 md:px-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <Link href="/" className="heading-display text-xl">
             Shaadi Moments
           </Link>
-          <span className="text-xs text-muted">Customer dashboard (Phase 2+)</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-muted sm:inline">{session.user.email}</span>
+            <SignOutButton />
+          </div>
         </div>
       </header>
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 md:grid-cols-[220px_1fr] md:px-8">

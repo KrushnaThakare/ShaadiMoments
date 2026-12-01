@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans, Playfair_Display } from "next/font/google";
+import { Providers } from "@/app/providers";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -57,7 +58,7 @@ export default function RootLayout({
       <body
         className={`${playfair.variable} ${cormorant.variable} ${dmSans.variable} antialiased`}
       >
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

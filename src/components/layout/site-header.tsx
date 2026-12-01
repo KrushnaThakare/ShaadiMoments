@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ const navLinks = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { data: session } = useSession();
   const [open, setOpen] = useState(false);
 
   return (
@@ -45,15 +47,23 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="text-sm font-medium text-charcoal/80 transition-colors hover:text-burgundy"
-          >
-            Log in
-          </Link>
-          <ButtonLink href="/register" size="sm">
-            Create Your Invitation
-          </ButtonLink>
+          {session?.user ? (
+            <ButtonLink href="/dashboard" size="sm" variant="outline">
+              Dashboard
+            </ButtonLink>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-sm font-medium text-charcoal/80 transition-colors hover:text-burgundy"
+              >
+                Log in
+              </Link>
+              <ButtonLink href="/register" size="sm">
+                Create Your Invitation
+              </ButtonLink>
+            </>
+          )}
         </div>
 
         <button
