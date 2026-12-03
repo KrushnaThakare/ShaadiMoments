@@ -53,6 +53,7 @@ interface EditorShellProps {
   initialCanvas: InvitationCanvasLayout;
   initialMotion: InvitationMotionTimeline;
   initialStory: InvitationStory;
+  initialMotionUploads: import("@/lib/motion/asset-registry").MotionAssetEntry[];
   initialStatus: string;
 }
 
@@ -66,6 +67,7 @@ export function EditorShell({
   initialCanvas,
   initialMotion,
   initialStory,
+  initialMotionUploads,
   initialStatus,
 }: EditorShellProps) {
   const router = useRouter();
@@ -88,6 +90,7 @@ export function EditorShell({
     initialCanvas,
     initialMotion,
     initialStory,
+    initialMotionUploads,
     initialStatus,
   });
 
@@ -103,6 +106,8 @@ export function EditorShell({
     setMotionTimeline,
     story,
     setStory,
+    motionUploads,
+    setMotionUploads,
   } = editor;
   const canvasMode = doc.settings.layoutMode === "canvas";
 
@@ -261,6 +266,7 @@ export function EditorShell({
             <MotionPreview
               ref={previewStageRef}
               timeline={motionTimeline}
+              customMotionAssets={motionUploads}
               autoPlay={motionPlaying}
               scrubTimeMs={motionPlaying ? undefined : motionScrubMs}
               frameAspect={previewMode === "reels"}
@@ -592,7 +598,10 @@ export function EditorShell({
 
           {activePanel === "Motion" ? (
             <MotionPanel
+              invitationId={invitationId}
               timeline={motionTimeline}
+              motionUploads={motionUploads}
+              onMotionUploadsChange={setMotionUploads}
               onChange={(next) => {
                 setMotionTimeline(next);
                 patchSettings({ playbackMode: next.layers.length > 0 ? "motion" : doc.settings.playbackMode });

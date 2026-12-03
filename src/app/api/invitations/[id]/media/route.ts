@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { saveInvitationAudio, saveInvitationImage } from "@/lib/storage";
+import { saveInvitationAudio, saveInvitationImage, saveInvitationMotionVideo } from "@/lib/storage";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -55,7 +55,9 @@ export async function POST(request: Request, { params }: RouteParams) {
     const saved =
       kind === "audio"
         ? await saveInvitationAudio(id, file)
-        : await saveInvitationImage(id, file);
+        : kind === "motion"
+          ? await saveInvitationMotionVideo(id, file)
+          : await saveInvitationImage(id, file);
     const count = await prisma.invitationMedia.count({ where: { invitationId: id } });
 
     const media = await prisma.invitationMedia.create({

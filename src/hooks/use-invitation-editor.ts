@@ -2,6 +2,7 @@
 
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import { mergeEditorSections } from "@/lib/motion/motion-mapper";
+import type { MotionAssetEntry } from "@/lib/motion/asset-registry";
 import type { InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import type { InvitationStory } from "@/lib/story/story-types";
 import type { EditorEventItem, InvitationDocument } from "@/lib/invitation/types";
@@ -21,6 +22,7 @@ interface UseInvitationEditorOptions {
   initialCanvas: InvitationCanvasLayout;
   initialMotion: InvitationMotionTimeline;
   initialStory: InvitationStory;
+  initialMotionUploads: MotionAssetEntry[];
   initialStatus: string;
 }
 
@@ -34,6 +36,7 @@ export function useInvitationEditor({
   initialCanvas,
   initialMotion,
   initialStory,
+  initialMotionUploads,
   initialStatus,
 }: UseInvitationEditorOptions) {
   const [title, setTitle] = useState(initialTitle);
@@ -44,6 +47,7 @@ export function useInvitationEditor({
   const [canvasLayout, setCanvasLayout] = useState<InvitationCanvasLayout>(initialCanvas);
   const [motionTimeline, setMotionTimeline] = useState<InvitationMotionTimeline>(initialMotion);
   const [story, setStory] = useState<InvitationStory>(initialStory);
+  const [motionUploads, setMotionUploads] = useState<MotionAssetEntry[]>(initialMotionUploads);
   const [status, setStatus] = useState(initialStatus);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [dirty, setDirty] = useState(false);
@@ -64,9 +68,10 @@ export function useInvitationEditor({
         canvas: canvasLayout,
         motion: motionTimeline,
         story,
+        motionUploads,
       }),
     };
-  }, [canvasLayout, document, motionTimeline, story, title]);
+  }, [canvasLayout, document, motionTimeline, motionUploads, story, title]);
 
   const saveNow = useCallback(async () => {
     setSaveStatus("saving");
@@ -214,6 +219,8 @@ export function useInvitationEditor({
     setMotionTimeline,
     story,
     setStory,
+    motionUploads,
+    setMotionUploads,
     status,
     saveStatus,
     dirty,

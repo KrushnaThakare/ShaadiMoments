@@ -9,6 +9,8 @@ import {
 import { CANVAS_SECTION_VERSION, type InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import type { InvitationLayoutMode } from "@/lib/invitation/types";
 import type { InvitationStory } from "@/lib/story/story-types";
+import { motionUploadsSectionFromAssets } from "@/lib/motion/custom-motion-mapper";
+import type { MotionAssetEntry } from "@/lib/motion/asset-registry";
 import { storySectionFromModel } from "@/lib/story/story-mapper";
 
 function clampPercent(n: number): number {
@@ -24,7 +26,9 @@ export function normalizeMotionLayer(raw: unknown): MotionLayer | null {
 
   const kind = o.kind;
   const layerKind: MotionLayerKind =
-    kind === "webm" || kind === "gsap-scene" || kind === "audio" ? kind : "lottie";
+    kind === "webm" || kind === "mp4" || kind === "gsap-scene" || kind === "audio"
+      ? kind
+      : "lottie";
 
   return {
     id,
@@ -100,6 +104,7 @@ export function mergeEditorSections(opts: {
   canvas: InvitationCanvasLayout;
   motion: InvitationMotionTimeline;
   story?: InvitationStory;
+  motionUploads?: MotionAssetEntry[];
 }): unknown[] {
   const parts: unknown[] = [];
 
@@ -125,6 +130,9 @@ export function mergeEditorSections(opts: {
       }),
     );
   }
+
+  const uploadsSection = motionUploadsSectionFromAssets(opts.motionUploads ?? []);
+  if (uploadsSection) parts.push(uploadsSection);
 
   return parts;
 }

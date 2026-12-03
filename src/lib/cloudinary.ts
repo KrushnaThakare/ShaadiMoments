@@ -129,6 +129,26 @@ export async function uploadAudioToCloudinary(
   }
 }
 
+export async function uploadMotionVideoToCloudinary(
+  invitationId: string,
+  file: File,
+  buffer: Buffer,
+): Promise<CloudinaryUploadResult> {
+  const folder = `${cloudinaryUploadFolder()}/${invitationId}/motion`;
+
+  try {
+    const result = await uploadBuffer(buffer, {
+      folder,
+      resource_type: "video",
+      overwrite: false,
+      unique_filename: true,
+    });
+    return { url: result.secure_url, publicId: result.public_id };
+  } catch (error) {
+    throw new Error(cloudinaryErrorMessage(error));
+  }
+}
+
 export async function deleteCloudinaryAsset(
   publicId: string,
   resourceType: "image" | "video" = "image",

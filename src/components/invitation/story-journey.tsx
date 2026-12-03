@@ -4,7 +4,7 @@ import { MotionPreview } from "@/components/motion/motion-preview";
 import { InvitationRenderer } from "@/components/invitation/invitation-renderer";
 import { PublicRsvpForm } from "@/components/invitation/public-rsvp-form";
 import { CanvasStage } from "@/components/canvas/canvas-stage";
-import { getMotionAssetById } from "@/lib/motion/asset-registry";
+import { getMotionAssetById, isVideoOverlayFormat, type MotionAssetEntry } from "@/lib/motion/asset-registry";
 import { defaultMotionTimeline, type InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import type { EditorEventItem, GalleryImage, InvitationDocument } from "@/lib/invitation/types";
@@ -15,6 +15,7 @@ interface StoryJourneyProps {
   document: InvitationDocument;
   story: InvitationStory;
   globalMotion: InvitationMotionTimeline;
+  customMotionAssets?: MotionAssetEntry[];
   canvasLayout: InvitationCanvasLayout | null;
   events: EditorEventItem[];
   gallery: GalleryImage[];
@@ -26,6 +27,7 @@ export function StoryJourney({
   document,
   story,
   globalMotion,
+  customMotionAssets = [],
   canvasLayout,
   events,
   gallery,
@@ -61,14 +63,14 @@ export function StoryJourney({
     if (sceneIndex >= story.scenes.length - 1) return;
     const nextScene = story.scenes[sceneIndex + 1];
     const transitionId = nextScene?.transitionInAssetId;
-    const asset = transitionId ? getMotionAssetById(transitionId) : null;
+    const asset = transitionId ? getMotionAssetById(transitionId, customMotionAssets) : null;
 
     if (!journeyStarted) {
       setJourneyStarted(true);
       onJourneyStart?.();
     }
 
-    if (asset?.src && asset.format === "webm") {
+    if (asset?.src && isVideoOverlayFormat(asset.format)) {
       setTransitioning(true);
       window.setTimeout(() => {
         setTransitioning(false);
@@ -78,16 +80,19 @@ export function StoryJourney({
     }
 
     setSceneIndex((i) => Math.min(i + 1, story.scenes.length - 1));
-  }, [journeyStarted, onJourneyStart, sceneIndex, story.scenes]);
+  }, [customMotionAssets, journeyStarted, onJourneyStart, sceneIndex, story.scenes]);
 
   if (!scene) return null;
 
   return (
     <div className="mx-auto w-full max-w-md px-2 py-6">
       {transitioning ? (
-        <TransitionSplash assetId={story.scenes[sceneIndex + 1]?.transitionInAssetId} />
+        <TransitionSplash
+          assetId={story.scenes[sceneIndex + 1]?.transitionInAssetId}
+          customMotionAssets={customMotionAssets}
+        />
       ) : (
-        <MotionPreview timeline={sceneMotion} autoPlay frameAspect>
+        <MotionPreview timeline={sceneMotion} customMotionAssets={customMotionAssets} autoPlay frameAspect>
           <StorySceneView
             scene={scene}
             document={document}
@@ -108,8 +113,14 @@ export function StoryJourney({
   );
 }
 
-function TransitionSplash({ assetId }: { assetId?: string }) {
-  const asset = assetId ? getMotionAssetById(assetId) : null;
+function TransitionSplash({
+  assetId,
+  customMotionAssets,
+}: {
+  assetId?: string;
+  customMotionAssets?: MotionAssetEntry[];
+}) {
+  const asset = assetId ? getMotionAssetById(assetId, customMotionAssets) : null;
   if (!asset?.src) return <div className="aspect-[9/16] w-full rounded-xl bg-charcoal/10" />;
   return (
     <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl bg-black">

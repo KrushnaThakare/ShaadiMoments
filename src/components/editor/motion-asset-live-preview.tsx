@@ -1,6 +1,6 @@
 "use client";
 
-import type { MotionAssetEntry } from "@/lib/motion/asset-registry";
+import { isVideoOverlayFormat, type MotionAssetEntry } from "@/lib/motion/asset-registry";
 import { Lottie, type LottieHandle } from "lottie-react";
 import { useEffect, useRef } from "react";
 
@@ -14,8 +14,11 @@ export function MotionAssetLivePreview({ asset }: { asset: MotionAssetEntry }) {
     void v.play().catch(() => undefined);
   }, [asset.id]);
 
-  if (asset.format === "webm" && asset.src) {
-    const screen = asset.blendMode === "screen" || !/bg-amber|vignette|curtain/.test(asset.id);
+  if (isVideoOverlayFormat(asset.format) && asset.src) {
+    const screen =
+      asset.blendMode === "screen" ||
+      asset.format === "mp4" ||
+      !/bg-amber|vignette|curtain/.test(asset.id);
     return (
       <video
         ref={videoRef}

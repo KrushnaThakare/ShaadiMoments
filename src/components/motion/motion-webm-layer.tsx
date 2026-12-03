@@ -1,6 +1,6 @@
 "use client";
 
-import { getMotionAssetById } from "@/lib/motion/asset-registry";
+import { getMotionAssetById, isVideoOverlayFormat, type MotionAssetEntry } from "@/lib/motion/asset-registry";
 import type { MotionLayer } from "@/lib/motion/motion-types";
 import gsap from "gsap";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 interface MotionWebmLayerProps {
   layer: MotionLayer;
   timeMs: number;
+  customMotionAssets?: MotionAssetEntry[];
   editing?: boolean;
   selected?: boolean;
   onSelect?: () => void;
@@ -25,8 +26,9 @@ export function MotionWebmLayer({
   onPositionChange,
   onLayerPatch,
   stageRef,
+  customMotionAssets = [],
 }: MotionWebmLayerProps) {
-  const asset = getMotionAssetById(layer.assetId);
+  const asset = getMotionAssetById(layer.assetId, customMotionAssets);
   const videoRef = useRef<HTMLVideoElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
@@ -39,9 +41,12 @@ export function MotionWebmLayer({
   );
   const blendScreen = Boolean(
     asset?.blendMode === "screen" ||
+      (asset?.format === "mp4" && !isFullBleed) ||
       (asset?.id &&
         !isFullBleed &&
-        /bokeh|glitter|romantic|rose|butterfly|celebration|flare|leak|streak|transition-light/.test(asset.id)),
+        /bokeh|glitter|romantic|rose|butterfly|celebration|flare|leak|streak|transition-light|custom-|upload-/.test(
+          asset.id,
+        )),
   );
 
   useEffect(() => {
@@ -111,7 +116,7 @@ export function MotionWebmLayer({
     [editing, endDrag, isFullBleed, layer.locked, layer.x, layer.y, onPointerMove, onSelect],
   );
 
-  if (!asset?.src || asset.format !== "webm") return null;
+  if (!asset?.src || !isVideoOverlayFormat(asset.format)) return null;
   if (!showOnStage) return null;
 
   return (

@@ -8,6 +8,7 @@ import { StoryJourney } from "@/components/invitation/story-journey";
 import { PublicRsvpForm } from "@/components/invitation/public-rsvp-form";
 import { CanvasStage } from "@/components/canvas/canvas-stage";
 import { MotionPreview } from "@/components/motion/motion-preview";
+import type { MotionAssetEntry } from "@/lib/motion/asset-registry";
 import { defaultMotionTimeline, type InvitationMotionTimeline } from "@/lib/motion/motion-types";
 import type { InvitationCanvasLayout } from "@/lib/invitation/canvas-types";
 import type { EditorEventItem, GalleryImage, InvitationDocument } from "@/lib/invitation/types";
@@ -18,6 +19,7 @@ interface PublicInvitationViewProps {
   document: InvitationDocument;
   canvasLayout: InvitationCanvasLayout | null;
   motionTimeline?: InvitationMotionTimeline | null;
+  motionUploads?: MotionAssetEntry[];
   story?: InvitationStory | null;
   events: EditorEventItem[];
   gallery: GalleryImage[];
@@ -28,6 +30,7 @@ export function PublicInvitationView({
   document,
   canvasLayout,
   motionTimeline,
+  motionUploads = [],
   story,
   events,
   gallery,
@@ -83,6 +86,7 @@ export function PublicInvitationView({
           document={document}
           story={story}
           globalMotion={motion}
+          customMotionAssets={motionUploads}
           canvasLayout={canvasLayout}
           events={events}
           gallery={gallery}
@@ -92,7 +96,7 @@ export function PublicInvitationView({
       ) : null}
       {showContent && !storyMode ? (
         <div className={storyReels ? "mx-auto w-full max-w-md px-2" : undefined}>
-          <MotionPreview timeline={motion} autoPlay frameAspect={storyReels}>
+          <MotionPreview timeline={motion} customMotionAssets={motionUploads} autoPlay frameAspect={storyReels}>
             <div className={entranceClass}>
               {useCanvas ? (
                 <p className="sr-only">
