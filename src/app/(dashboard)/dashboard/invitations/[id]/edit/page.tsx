@@ -1,6 +1,7 @@
 import { EditorShell } from "@/components/editor/editor-shell";
 import { requireUser } from "@/lib/auth-server";
 import { canvasOrDefault } from "@/lib/invitation/canvas-mapper";
+import { motionUploadsFromSections } from "@/lib/motion/custom-motion-mapper";
 import { motionOrDefault } from "@/lib/motion/motion-mapper";
 import { storyOrDefault } from "@/lib/story/story-mapper";
 import { documentFromInvitation, eventToEditorItem } from "@/lib/invitation/db-mapper";
@@ -26,6 +27,7 @@ export default async function EditInvitationPage({ params }: PageProps) {
   const events = invitation.events.map(eventToEditorItem);
   const initialCanvas = canvasOrDefault(invitation.sections, document.design);
   const initialMotion = motionOrDefault(invitation.sections);
+  const initialMotionUploads = motionUploadsFromSections(invitation.sections);
   const coupleLabel =
     document.couple.coupleDisplayName ?? `${document.couple.brideName} & ${document.couple.groomName}`;
   const initialStory = storyOrDefault(invitation.sections, {
@@ -47,6 +49,7 @@ export default async function EditInvitationPage({ params }: PageProps) {
         initialCanvas={initialCanvas}
         initialMotion={initialMotion}
         initialStory={initialStory}
+        initialMotionUploads={initialMotionUploads}
         initialStatus={invitation.status}
       />
     </div>

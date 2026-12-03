@@ -4,12 +4,14 @@ import { MotionGsapSceneLayer } from "@/components/motion/motion-gsap-scene-laye
 import { MotionLottieLayer } from "@/components/motion/motion-lottie-layer";
 import { MotionWebmLayer } from "@/components/motion/motion-webm-layer";
 import { motionAspectClass } from "@/lib/motion/aspect-ratio";
+import type { MotionAssetEntry } from "@/lib/motion/asset-registry";
 import type { InvitationMotionTimeline, MotionLayer } from "@/lib/motion/motion-types";
 import { useMotionPlayback } from "@/lib/motion/use-motion-playback";
 import { forwardRef, useRef } from "react";
 
 interface MotionPreviewProps {
   timeline: InvitationMotionTimeline;
+  customMotionAssets?: MotionAssetEntry[];
   autoPlay?: boolean;
   scrubTimeMs?: number;
   className?: string;
@@ -24,6 +26,7 @@ interface MotionPreviewProps {
 function MotionOverlay({
   timeline,
   timeMs,
+  customMotionAssets,
   editing,
   selectedLayerId,
   onSelectLayer,
@@ -32,6 +35,7 @@ function MotionOverlay({
 }: {
   timeline: InvitationMotionTimeline;
   timeMs: number;
+  customMotionAssets?: MotionAssetEntry[];
   editing: boolean;
   selectedLayerId: string | null;
   onSelectLayer?: (id: string | null) => void;
@@ -58,7 +62,8 @@ function MotionOverlay({
             onLayerPatch: (partial: Partial<MotionLayer>) => onLayerPatch?.(layer.id, partial),
           };
 
-          if (layer.kind === "webm") return <MotionWebmLayer key={layer.id} {...common} />;
+          if (layer.kind === "webm" || layer.kind === "mp4")
+            return <MotionWebmLayer key={layer.id} {...common} customMotionAssets={customMotionAssets} />;
           if (layer.kind === "gsap-scene") return <MotionGsapSceneLayer key={layer.id} {...common} />;
           if (layer.kind === "lottie") return <MotionLottieLayer key={layer.id} {...common} fps={timeline.fps} />;
           return null;
@@ -70,6 +75,7 @@ function MotionOverlay({
 export const MotionPreview = forwardRef<HTMLDivElement, MotionPreviewProps>(function MotionPreview(
   {
     timeline,
+    customMotionAssets,
     autoPlay = true,
     scrubTimeMs,
     className = "",
@@ -105,6 +111,7 @@ export const MotionPreview = forwardRef<HTMLDivElement, MotionPreviewProps>(func
           <MotionOverlay
             timeline={timeline}
             timeMs={timeMs}
+            customMotionAssets={customMotionAssets}
             editing={editing}
             selectedLayerId={selectedLayerId}
             onSelectLayer={onSelectLayer}
@@ -126,6 +133,7 @@ export const MotionPreview = forwardRef<HTMLDivElement, MotionPreviewProps>(func
       <MotionOverlay
         timeline={timeline}
         timeMs={timeMs}
+        customMotionAssets={customMotionAssets}
         editing={editing}
         selectedLayerId={selectedLayerId}
         onSelectLayer={onSelectLayer}

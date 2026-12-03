@@ -7,6 +7,7 @@ We **removed** toy-style Lottie assets (cartoon star / pulsing heart). The libra
 | Format | Use |
 |--------|-----|
 | **WebM (VP9 + alpha)** | Particles, light leaks, grain, transitions — 720×1280 |
+| **MP4 (uploaded)** | Your petals, curtains, etc. — **Motion panel → upload** → **My uploads** → Add to timeline |
 | **GSAP presets** | Frames, vignettes, typography shimmer, wedding line art |
 
 All **13 categories** from the product brief are populated with at least one **ready** asset.

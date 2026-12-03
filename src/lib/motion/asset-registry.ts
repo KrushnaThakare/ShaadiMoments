@@ -1,7 +1,7 @@
 import registry from "@/../content/motion-assets/index.json";
 import { MOTION_ASSET_ALIASES } from "@/lib/motion/asset-aliases";
 
-export type MotionAssetFormat = "lottie" | "webm" | "rive" | "gsap-preset" | "audio";
+export type MotionAssetFormat = "lottie" | "webm" | "mp4" | "rive" | "gsap-preset" | "audio";
 
 export type MotionAssetStatus = "ready" | "import_required";
 
@@ -40,13 +40,23 @@ export function getReadyAssets(): MotionAssetEntry[] {
   );
 }
 
-export function getMotionAssetById(assetId: string): MotionAssetEntry | undefined {
+export function getMotionAssetById(
+  assetId: string,
+  customAssets: MotionAssetEntry[] = [],
+): MotionAssetEntry | undefined {
   const resolved = MOTION_ASSET_ALIASES[assetId] ?? assetId;
+  const custom = customAssets.find((a) => a.id === resolved);
+  if (custom) return custom;
   for (const cat of listMotionCategories()) {
     const hit = cat.assets.find((a) => a.id === resolved);
     if (hit) return hit;
   }
   return undefined;
+}
+
+/** Raster video overlays (bundled WebM or uploaded MP4/WebM). */
+export function isVideoOverlayFormat(format: MotionAssetFormat | undefined): boolean {
+  return format === "webm" || format === "mp4";
 }
 
 export function resolveMotionAssetId(assetId: string): string {

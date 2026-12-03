@@ -12,19 +12,26 @@ import { useMemo, useState } from "react";
 
 interface MotionAssetBrowserProps {
   onAdd: (asset: MotionAssetEntry) => void;
+  customAssets?: MotionAssetEntry[];
 }
 
-export function MotionAssetBrowser({ onAdd }: MotionAssetBrowserProps) {
+export function MotionAssetBrowser({ onAdd, customAssets = [] }: MotionAssetBrowserProps) {
   const categories = listMotionCategories();
-  const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "cinematic-light");
+  const allCategories = useMemo(() => {
+    if (customAssets.length === 0) return categories;
+    return [{ id: "my-uploads", label: "My uploads", assets: customAssets }, ...categories];
+  }, [categories, customAssets]);
+  const [categoryId, setCategoryId] = useState(
+    customAssets.length > 0 ? "my-uploads" : categories[0]?.id ?? "cinematic-light",
+  );
   const [previewId, setPreviewId] = useState<string | null>(null);
 
   const assetsInCategory = useMemo(() => {
-    const cat = categories.find((c) => c.id === categoryId);
+    const cat = allCategories.find((c) => c.id === categoryId);
     return cat?.assets ?? [];
-  }, [categories, categoryId]);
+  }, [allCategories, categoryId]);
 
-  const readyAssets = getReadyAssets();
+  const readyAssets = [...customAssets, ...getReadyAssets()];
   const previewAsset = previewId
     ? readyAssets.find((a) => a.id === previewId)
     : readyAssets[0];
@@ -35,7 +42,7 @@ export function MotionAssetBrowser({ onAdd }: MotionAssetBrowserProps) {
       <h3 className="heading-display text-lg text-gold">Cinematic motion library</h3>
       <p className="text-[10px] text-champagne/60">13 categories · WebM overlays &amp; GSAP scenes (product tier)</p>
 
-      <MotionCategoryRow activeId={categoryId} onChange={setCategoryId} categories={categories} />
+      <MotionCategoryRow activeId={categoryId} onChange={setCategoryId} categories={allCategories} />
 
       <div className="grid gap-2 sm:grid-cols-2">
         {assetsInCategory.length === 0 ? (

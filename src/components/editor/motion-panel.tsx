@@ -10,7 +10,10 @@ import { newMotionLayer, type InvitationMotionTimeline, type MotionLayer } from 
 import { useRef, useState, type RefObject } from "react";
 
 interface MotionPanelProps {
+  invitationId: string;
   timeline: InvitationMotionTimeline;
+  motionUploads: MotionAssetEntry[];
+  onMotionUploadsChange: (assets: MotionAssetEntry[]) => void;
   onChange: (timeline: InvitationMotionTimeline) => void;
   playbackTimeMs: number;
   onPlaybackTimeChange: (ms: number) => void;
@@ -22,7 +25,10 @@ interface MotionPanelProps {
 }
 
 export function MotionPanel({
+  invitationId,
   timeline,
+  motionUploads,
+  onMotionUploadsChange,
   onChange,
   playbackTimeMs,
   onPlaybackTimeChange,
@@ -35,6 +41,8 @@ export function MotionPanel({
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [uploadingMotion, setUploadingMotion] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const exportFps = useRef(24);
   function patchLayer(id: string, partial: Partial<MotionLayer>) {
     onChange({
@@ -54,15 +62,57 @@ export function MotionPanel({
     onChange({ ...timeline, layers: [...timeline.layers, copy] });
   }
 
+  async function onMotionVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingMotion(true);
+    setUploadError(null);
+    const fd = new FormData();
+    fd.set("file", file);
+    fd.set("kind", "motion");
+    const res = await fetch(`/api/invitations/${invitationId}/media`, { method: "POST", body: fd });
+    setUploadingMotion(false);
+    e.target.value = "";
+    const data = (await res.json()) as {
+      error?: string;
+      warning?: string;
+      media?: { id: string; url: string };
+      storage?: string;
+    };
+    if (!res.ok) {
+      setUploadError(data.error ?? "Upload failed");
+      return;
+    }
+    if (data.warning) setUploadError(data.warning);
+    if (!data.media?.url) return;
+    const ext = file.name.split(".").pop()?.toLowerCase();
+    const format: MotionAssetEntry["format"] = ext === "webm" || file.type === "video/webm" ? "webm" : "mp4";
+    const entry: MotionAssetEntry = {
+      id: `upload-${data.media.id}`,
+      name: file.name.replace(/\.[^.]+$/, ""),
+      categoryId: "my-uploads",
+      format,
+      src: data.media.url,
+      durationMs: 8000,
+      hasAlpha: false,
+      license: "Uploaded by you",
+      status: "ready",
+      blendMode: "screen",
+    };
+    onMotionUploadsChange([...motionUploads, entry]);
+  }
+
   function onAddAsset(asset: MotionAssetEntry) {
     const kind =
       asset.format === "lottie"
         ? "lottie"
         : asset.format === "webm"
           ? "webm"
-          : asset.format === "gsap-preset"
-            ? "gsap-scene"
-            : "webm";
+          : asset.format === "mp4"
+            ? "mp4"
+            : asset.format === "gsap-preset"
+              ? "gsap-scene"
+              : "webm";
     const layer = newMotionLayer(asset.id, kind);
     layer.endMs = asset.durationMs ?? 5000;
     onChange({
@@ -198,7 +248,24 @@ export function MotionPanel({
         {exportError ? <p className="mt-2 text-xs text-red-800">{exportError}</p> : null}
       </div>
 
-      <MotionAssetBrowser onAdd={onAddAsset} />
+      <div className="rounded-lg border border-dashed border-burgundy/40 p-3">
+        <p className="text-xs font-medium text-burgundy">Your MP4 / WebM uploads</p>
+        <p className="mt-1 text-[10px] text-muted">
+          Petals, curtains, etc. Overlays on black use screen blend. Save after upload, then Add to timeline from
+          <strong> My uploads</strong>.
+        </p>
+        <input
+          type="file"
+          accept="video/mp4,video/webm,.mp4,.webm"
+          disabled={uploadingMotion}
+          onChange={(ev) => void onMotionVideoUpload(ev)}
+          className="mt-2 text-xs"
+        />
+        {uploadingMotion ? <p className="text-[10px] text-muted">Uploading…</p> : null}
+        {uploadError ? <p className="text-[10px] text-burgundy">{uploadError}</p> : null}
+      </div>
+
+      <MotionAssetBrowser customAssets={motionUploads} onAdd={onAddAsset} />
 
       {timeline.layers.length > 0 ? (
         <MotionLayerList

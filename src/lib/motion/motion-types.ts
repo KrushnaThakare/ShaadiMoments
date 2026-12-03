@@ -3,7 +3,7 @@
 export const MOTION_SECTION_TYPE = "motionTimeline" as const;
 export const MOTION_SECTION_VERSION = 1 as const;
 
-export type MotionLayerKind = "lottie" | "webm" | "gsap-scene" | "audio";
+export type MotionLayerKind = "lottie" | "webm" | "mp4" | "gsap-scene" | "audio";
 
 export type MotionAspectRatio = "9:16" | "16:9" | "1:1";
 
